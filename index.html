@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cottage 跨年</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+/* ======================= 设置（只需要改这里） ======================= */
+window.COTTAGE_CONFIG = {
+  // 把 Apps Script 部署后得到的网址贴在引号里。留空 = 演示模式（数据只存在当前设备）。
+  API_URL: 'https://script.google.com/macros/s/AKfycbz7QfHrbROLTqsoHGLk3fLm16IboipGCMNio5Rc5E3za33BrsqyBRIlbAdY2AZwdiA4/exec',
+  TOTAL: 10,          // 一共几个人
+  POLL_SECONDS: 12    // 每隔几秒自动刷新一次
+};
+/* ================================================================== */
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9efe9,#101a15);--pine:light-dark(#24453a,#1b3329);--card:light-dark(#ffffff,#1d2a24);--ink:light-dark(#18261f,#e8efe9);--mute:light-dark(#5b6b62,#9db0a5);--line:light-dark(#d5ded7,#2e3f36);--red:light-dark(#c8283f,#ff6b7d);--gold:light-dark(#e0a526,#f2c14e);--soft:light-dark(#f4f7f4,#16221c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+header{background:var(--pine);color:#f4f7f4;position:relative;overflow:hidden}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;padding-top:28px;padding-bottom:18px}
+header h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;text-wrap:balance}
+header p{margin:8px 0 0;color:#cfe0d5;max-width:60ch}
+.scene{width:min(300px,38vw);height:auto;display:block}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.who input{background:#ffffff1f;border:1px solid #ffffff40;color:#fff;border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px;width:12em}
+.who input::placeholder{color:#cfe0d5}
+.who span{font-size:14px;color:#cfe0d5}
+@media(max-width:600px){header .wrap{grid-template-columns:1fr}.scene{width:100%;max-width:340px;order:-1}}
+.mem{position:absolute;top:12px;right:max(4vw,14px);z-index:3;display:flex;gap:8px;align-items:center;background:#ffffff26;border:1px solid #ffffff4d;color:#fff;border-radius:999px;padding:6px 14px 6px 8px;font-size:14px}
+.mem b{font-size:15px}
+.mem .dots{display:flex;gap:3px}
+.mem .dots i{width:7px;height:7px;border-radius:50%;background:#ffffff40}
+.mem .dots i.on{background:var(--gold)}
+.mem.full{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
+.mem.full .dots i.on{background:#2a1d00}
+.memPanel{position:absolute;top:62px;right:max(4vw,14px);z-index:4;width:min(300px,calc(100vw - 28px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px #0004;padding:14px}
+.memPanel h2{margin:0 0 2px;font-size:20px}
+.memPanel p{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.memPanel ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:60vh;overflow:auto}
+.memPanel li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;font-size:15px}
+.memPanel li.on{background:var(--soft)}
+.memPanel li .n{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--pine);color:#fff}
+.memPanel li.wait{color:var(--mute)}
+.memPanel li.wait .n{background:none;border:1.5px dashed var(--line);color:var(--mute)}
+.memPanel li small{margin-left:auto;font-size:12px;color:var(--mute);white-space:nowrap}
+
+/* tabs */
+nav.tabs{background:var(--pine);border-top:1px solid #ffffff1f}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{flex:none;color:#cfe0d5;text-decoration:none;padding:12px 16px;min-height:44px;border-bottom:3px solid transparent;font-weight:500}
+nav.tabs a.on{color:#fff;border-bottom-color:var(--gold)}
+nav.tabs a small{font-size:11px;margin-left:4px;padding:1px 6px;border-radius:999px;background:#ffffff26}
+
+.banner{margin:14px 0 0;padding:10px 14px;border-radius:12px;font-size:14px;background:light-dark(#fff4d6,#3a2f12);color:light-dark(#6b4a00,#f2d58a)}
+.status{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1.4em}
+.sync{font-size:12px;color:var(--mute);text-align:right;margin:6px 0 0}
+
+/* board */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:clamp(24px,4vw,32px);line-height:1.1;font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.hot b{color:var(--red)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.actions .p{background:var(--pine);color:#fff;border-color:var(--pine);font-weight:500}
+.actions .r{background:var(--red);color:#fff;border-color:var(--red);font-weight:500}
+.actions .g{border-style:dashed}
+.form{display:none;background:var(--card);border:2px solid var(--pine);border-radius:18px;padding:18px;margin-bottom:18px;max-width:640px}
+.form.on{display:block}
+.form h2{margin:0 0 4px;font-size:24px}
+.form .hint{margin:0 0 12px;color:var(--mute);font-size:14px}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label{font-size:14px;font-weight:500}
+.field input,.field textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);min-height:44px}
+.field textarea{min-height:76px;resize:vertical}
+.check{display:flex;gap:8px;align-items:center;font-size:15px;margin-bottom:12px;min-height:44px}
+.check input{width:20px;height:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .save{background:var(--pine);color:#fff;border-color:var(--pine);font-weight:500}
+.form.wish{border-color:var(--red)}.form.wish .save{background:var(--red);border-color:var(--red)}
+.err{color:var(--red);font-size:14px;min-height:1.2em;margin:0 0 8px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chip{flex:none;min-height:40px;border-radius:999px;padding:6px 14px;font-size:15px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:8px 0 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;position:relative;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 0 var(--line);transition:box-shadow .3s,transform .3s}
+.card::before{content:"";position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--pine);box-shadow:inset -3px -3px 0 #0003}
+.card.wish::before{background:var(--red)}
+.card.claimed::before{background:var(--gold)}
+.card.flash{box-shadow:0 0 0 4px var(--gold);transform:translateY(-3px)}
+.tag i{font-style:normal;font-weight:700;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--pine)}
+.card.wish .tag i{color:var(--red)}
+.card h3{margin:2px 0 0;font-size:20px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.note{margin:0;font-size:15px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+.by{font-size:13px;color:var(--mute)}
+.state{font-size:14px;font-weight:500;padding:6px 10px;border-radius:10px;background:var(--soft);color:light-dark(#8a5a00,#f2c14e)}
+.foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.foot button{min-height:40px;padding:6px 12px;font-size:14px}
+.like.on{background:var(--red);color:#fff;border-color:var(--red)}
+.claim{background:var(--gold);border-color:var(--gold);color:#2a1d00;font-weight:500}
+.del{margin-left:auto;border:0;background:none;color:var(--mute)}
+.empty{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--mute);background:var(--card);border:2px dashed var(--line);border-radius:18px}
+.empty b{display:block;font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:24px;color:var(--ink);margin-bottom:6px}
+
+/* coming soon */
+.soon{max-width:640px;margin:28px 0 48px;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:24px}
+.soon h2{margin:0 0 8px;font-size:30px}
+.soon ul{margin:8px 0 0;padding-left:1.2em;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="mem" id="memBtn" aria-expanded="false" aria-controls="memPanel"><span class="dots" id="memDots"></span>已加入 <b id="memN">–</b></button>
+  <div class="memPanel" id="memPanel" hidden>
+    <h2>成员签到</h2>
+    <p id="memSub">填了昵称就算加入</p>
+    <ol id="memList"></ol>
+  </div>
+  <div class="wrap">
+    <div>
+      <h1>Cottage 跨年</h1>
+      <p>两晚、一群人、一座小木屋。想做的、想吃的，先钉上来。</p>
+      <div class="who"><label for="nick"><span>我的昵称</span></label><input id="nick" maxlength="16" placeholder="填个名字再开始"></div>
+    </div>
+    <svg class="scene" viewBox="0 0 300 150" aria-hidden="true">
+      <defs><g id="tree"><path d="M0 0 L-16 26 H-7 L-20 48 H-8 L-24 72 H24 L8 48 H20 L7 26 H16Z" fill="#183128"/><path d="M0 0 L-16 26 H-7 L-20 48 H-8 L-24 72 H0Z" fill="#2f5a4a"/><path d="M-12 26 H-4 M-15 48 H-5 M-19 72 H0" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="-3" y="72" width="6" height="10" fill="#3a2a1e"/></g></defs>
+      <ellipse cx="150" cy="148" rx="170" ry="20" fill="#f4f7f4"/>
+      <use href="#tree" x="34" y="56"/><use href="#tree" x="268" y="48"/><use href="#tree" x="240" y="70"/>
+      <path d="M100 82 L150 46 L200 82 V132 H100Z" fill="#8a4b32"/><path d="M150 46 L200 82 V132 H150Z" fill="#6f3a26"/>
+      <path d="M92 86 L150 42 L208 86" fill="none" stroke="#f4f7f4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="114" y="94" width="22" height="18" rx="2" fill="#f2c14e"/><rect x="164" y="94" width="22" height="18" rx="2" fill="#f2c14e"/>
+      <path d="M125 94v18M114 103h22M175 94v18M164 103h22" stroke="#6f3a26" stroke-width="2"/>
+      <rect x="143" y="108" width="14" height="24" fill="#3a2a1e"/>
+      <rect x="176" y="50" width="10" height="20" fill="#5c3223"/><circle cx="184" cy="40" r="5" fill="#ffffff55"/><circle cx="190" cy="28" r="7" fill="#ffffff33"/>
+      <g fill="#fff"><circle cx="20" cy="20" r="1.6"/><circle cx="80" cy="12" r="1.2"/><circle cx="130" cy="24" r="1.4"/><circle cx="230" cy="16" r="1.6"/><circle cx="286" cy="26" r="1.2"/><circle cx="60" cy="40" r="1"/><circle cx="214" cy="38" r="1.2"/></g>
+    </svg>
+  </div>
+</header>
+<nav class="tabs" aria-label="功能"><div class="wrap" id="tabs"></div></nav>
+
+<main class="wrap">
+  <p class="banner" id="demo" hidden>演示模式：还没有填后台网址，数据只存在这台设备上，别人看不到。</p>
+  <p class="status" id="status" role="status"></p>
+
+  <!-- 视图：许愿板 -->
+  <section id="view-board" hidden>
+    <div class="stats" id="stats">
+      <div class="stat"><b>–</b><span>道想做的菜</span></div><div class="stat"><b>–</b><span>个愿望</span></div><div class="stat hot"><b>–</b><span>个愿望待认领</span></div><div class="stat"><b>–</b><span>个 +1</span></div>
+    </div>
+    <div class="actions">
+      <button class="p" data-open="cook">＋ 我想做一道菜</button>
+      <button class="r" data-open="wish">＋ 我想吃……（许愿）</button>
+      <button class="g" id="rand">随机抽一个愿望给我</button>
+    </div>
+    <form class="form" id="form" autocomplete="off">
+      <h2 id="fTitle">我想做一道菜</h2>
+      <p class="hint" id="fHint"></p>
+      <div class="field"><label for="fName" id="fNameL">菜名</label><input id="fName" maxlength="40"></div>
+      <div class="field"><label for="fNote" id="fNoteL">备注（选填）</label><textarea id="fNote" maxlength="200"></textarea></div>
+      <label class="check" id="anonRow"><input type="checkbox" id="fAnon"> 匿名许愿（别人看不到是谁许的）</label>
+      <p class="err" id="fErr"></p>
+      <div class="row"><button type="submit" class="save" id="fSave">钉到板上</button><button type="button" id="fCancel">取消</button></div>
+    </form>
+    <div class="filters" id="filters"></div>
+    <div class="board" id="board" aria-live="polite"></div>
+  </section>
+
+  <!-- 视图：火锅抽签（即将上线） -->
+  <section id="view-hotpot" hidden>
+    <div class="soon"><h2>火锅抽签</h2><p>即将上线。到时候每个人在这里抽一个火锅品类负责采购。</p>
+      <ul><li>肉、海鲜、丸滑、蔬菜菌菇、主食、锅底、蘸料、饮料……</li><li>先到先抽，抽到就锁定，不会撞</li><li>有想法的人可以直接认领品类</li></ul></div>
+  </section>
+
+  <!-- 视图：盲盒零食（即将上线） -->
+  <section id="view-snack" hidden>
+    <div class="soon"><h2>盲盒零食</h2><p>即将上线。每人抽一张主题卡，按主题去买零食，到 cottage 再一起揭晓。</p>
+      <ul><li>主题卡例如：童年回忆、只买红色包装、深夜罪恶……</li><li>清单先藏起来，到现场才公开</li><li>现场打分、颁奖</li></ul></div>
+  </section>
+
+  <p class="sync" id="sync"></p>
+</main>
+
+<script>
+{
+/* ---------- 工具 ---------- */
+const CFG=window.COTTAGE_CONFIG||{};const TOTAL=CFG.TOTAL||10;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const setStatus=t=>{$('#status').textContent=t||''};
+
+/* ---------- 数据层：远程（Apps Script）或本地演示 ---------- */
+const Store=(()=>{
+  const remote=!!CFG.API_URL;
+  let data={},listeners=[],pending=0,gen=0;
+  const emit=()=>listeners.forEach(f=>f(data));
+  function applyLocal(r){
+    const list=(data[r.col]=(data[r.col]||[]).slice());
+    const i=list.findIndex(x=>x.id===r.id);
+    if(r.op==='del'){if(i>=0)list.splice(i,1)}
+    else if(r.op==='create'){if(i>=0)return false;list.push({...r.data,id:r.id})}
+    else if(r.op==='put'){const v={...r.data,id:r.id};i>=0?list[i]=v:list.push(v)}
+    else if(r.op==='patch'){const v={...(i>=0?list[i]:{}),...r.data,id:r.id};i>=0?list[i]=v:list.push(v)}
+    return true;
+  }
+  const demoLoad=()=>{try{data=JSON.parse(LS.get('cottage-demo','{}'))||{}}catch(e){data={}}};
+  const demoSave=()=>LS.set('cottage-demo',JSON.stringify(data));
+  async function call(body){
+    const res=await fetch(CFG.API_URL,body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{method:'GET'});
+    const j=await res.json();
+    return j;
+  }
+  return {
+    remote,
+    on(f){listeners.push(f)},
+    get(col){return data[col]||[]},
+    async refresh(){
+      if(!remote){demoLoad();emit();return true}
+      if(pending)return true;
+      const g=gen;const j=await call();
+      if(pending||g!==gen)return true; // 期间有写入，丢弃旧结果
+      if(!j.ok)throw new Error(j.error||'读取失败');
+      data=j.data||{};emit();return true;
+    },
+    async op(r){ // r = {op, col, id, data}
+      const before=JSON.stringify(data);
+      const ok=applyLocal(r);
+      if(r.op==='create'&&!ok)return {ok:false,code:'exists'};
+      emit();
+      if(!remote){demoSave();return {ok:true}}
+      pending++;gen++;
+      try{
+        const j=await call(r);
+        pending--;
+        if(j.data&&!pending){data=j.data;emit()}
+        else if(!j.ok&&!j.data){data=JSON.parse(before);emit()}
+        return j;
+      }catch(e){pending--;data=JSON.parse(before);emit();throw e}
+    }
+  };
+})();
+
+/* ---------- 我是谁 ---------- */
+let me=LS.get('cottage-uid','');if(!me){me='u'+newId();LS.set('cottage-uid',me)}
+let nick=LS.get('cottage-nick','');
+$('#nick').value=nick;
+let nickTimer=null;
+$('#nick').addEventListener('input',e=>{nick=e.target.value.trim();LS.set('cottage-nick',nick);clearTimeout(nickTimer);nickTimer=setTimeout(saveMe,900)});
+let loaded=false;
+function saveMe(){
+  if(!loaded||!nick)return;
+  const mine=Store.get('people').find(p=>p.id===me);
+  if(mine&&mine.nick===nick)return;
+  Store.op({op:'patch',col:'people',id:me,data:{nick,joined:(mine&&mine.joined)||Date.now()}}).catch(()=>setStatus('昵称没保存上，等下会再试'));
+}
+const needNick=()=>{if(nick)return false;setStatus('先在最上面填个昵称吧');$('#nick').focus();return true};
+
+/* ---------- 成员签到 ---------- */
+function ago(t){if(!t)return'';const m=Math.round((Date.now()-t)/60000);if(m<1)return'刚刚';if(m<60)return m+' 分钟前';const h=Math.round(m/60);if(h<24)return h+' 小时前';return Math.round(h/24)+' 天前'}
+function renderMembers(){
+  const people=Store.get('people').filter(p=>p.nick).sort((a,b)=>(a.joined||0)-(b.joined||0)),n=people.length;
+  $('#memN').textContent=loaded?`${n}/${TOTAL}`:`–/${TOTAL}`;
+  $('#memBtn').classList.toggle('full',n>=TOTAL);
+  $('#memDots').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+  $('#memSub').textContent=n>=TOTAL?'全员到齐！':`还差 ${TOTAL-n} 位朋友，填了昵称就算加入`;
+  const rows=people.map((p,i)=>`<li class="on"><span class="n">${i+1}</span>${esc(p.nick)}${p.id===me?'（你）':''}<small>${ago(p.joined)}</small></li>`);
+  for(let i=n;i<TOTAL;i++)rows.push(`<li class="wait"><span class="n">${i+1}</span>等待加入…</li>`);
+  $('#memList').innerHTML=rows.join('');
+}
+const closeMem=()=>{$('#memPanel').hidden=true;$('#memBtn').setAttribute('aria-expanded','false')};
+$('#memBtn').addEventListener('click',e=>{e.stopPropagation();const open=$('#memPanel').hidden;$('#memPanel').hidden=!open;$('#memBtn').setAttribute('aria-expanded',open)});
+document.addEventListener('click',e=>{if(!$('#memPanel').hidden&&!e.target.closest('#memPanel'))closeMem()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMem()});
+
+/* ---------- 视图：许愿板 ---------- */
+const Board=(()=>{
+  const FILTERS=[['all','全部'],['cook','我想做'],['wish','我想吃'],['open','待认领的愿望'],['mine','和我有关']];
+  let filter='all',kind='cook',flash=null,pendingDel=null;
+  $('#filters').innerHTML=FILTERS.map(([k,v])=>`<button class="chip" data-f="${k}">${v}</button>`).join('');
+  const likeId=(item)=>item+'__'+me;
+
+  function openForm(k){
+    kind=k;const f=$('#form');f.classList.add('on');f.classList.toggle('wish',k==='wish');
+    $('#fTitle').textContent=k==='cook'?'我想做一道菜':'我想吃……';
+    $('#fHint').textContent=k==='cook'?'写下你想露一手的菜，做几人份、排哪顿以后再定。':'许个愿，说不定有朋友会悄悄帮你实现。';
+    $('#fNameL').textContent=k==='cook'?'菜名':'想吃 / 想喝什么';
+    $('#fNoteL').textContent=k==='cook'?'备注（选填：需要的特别食材、厨具、拿手程度…）':'备注（选填：口味、牌子、为什么想吃…）';
+    $('#anonRow').style.display=k==='wish'?'flex':'none';
+    $('#fErr').textContent='';$('#fName').value='';$('#fNote').value='';$('#fAnon').checked=false;
+    f.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#fName').focus(),300);
+  }
+  document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openForm(b.dataset.open)));
+  $('#fCancel').addEventListener('click',()=>$('#form').classList.remove('on'));
+  $('#form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const title=$('#fName').value.trim();
+    if(!nick){$('#fErr').textContent='先在最上面填个昵称吧';$('#nick').focus();return}
+    if(!title){$('#fErr').textContent='名字还空着';return}
+    const btn=$('#fSave');btn.disabled=true;btn.textContent='钉上去…';
+    const id=newId();
+    try{
+      flash=id;filter='all';$('#form').classList.remove('on');
+      const j=await Store.op({op:'put',col:'items',id,data:{kind,title,note:$('#fNote').value.trim(),anon:kind==='wish'&&$('#fAnon').checked,by:me,nick,claimedBy:'',claimNick:'',created:Date.now()}});
+      if(j&&j.ok===false)throw new Error(j.error);
+    }catch(err){$('#form').classList.add('on');$('#fErr').textContent='没存上，请再试一次'}
+    btn.disabled=false;btn.textContent='钉到板上';
+  });
+  $('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}});
+  $('#rand').addEventListener('click',()=>{
+    const pool=Store.get('items').filter(i=>i.kind==='wish'&&!i.claimedBy&&i.by!==me);
+    if(!pool.length){setStatus('现在没有可以抽的愿望了，去许一个吧！');return}
+    const w=pool[Math.floor(Math.random()*pool.length)];
+    filter='all';flash=w.id;render();setStatus('抽到了「'+w.title+'」，喜欢就点「我来实现」');
+  });
+  $('#board').addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-a]');if(!b)return;
+    const id=b.dataset.id,a=b.dataset.a;
+    if(!Store.get('items').some(i=>i.id===id))return;
+    try{
+      if(a==='like'){
+        const has=Store.get('likes').some(l=>l.id===likeId(id));
+        await Store.op(has?{op:'del',col:'likes',id:likeId(id)}:{op:'put',col:'likes',id:likeId(id),data:{item:id,uid:me}});
+      }else if(a==='claim'){
+        if(needNick())return;
+        await Store.op({op:'patch',col:'items',id,data:{claimedBy:me,claimNick:nick}});
+      }else if(a==='unclaim'){
+        await Store.op({op:'patch',col:'items',id,data:{claimedBy:'',claimNick:''}});
+      }else if(a==='del'){
+        if(pendingDel!==id){pendingDel=id;render();return}
+        pendingDel=null;await Store.op({op:'del',col:'items',id});
+      }
+    }catch(err){setStatus('操作没成功，请检查网络再试')}
+  });
+
+  function card(it,likes){
+    const n=likes.filter(l=>l.item===it.id).length,liked=likes.some(l=>l.id===likeId(it.id));
+    const mine=it.by===me,wish=it.kind==='wish',claimed=!!it.claimedBy,iClaimed=it.claimedBy===me;
+    const who=wish?(it.anon?(mine?'你匿名许的愿':'匿名许愿'):(mine?'你许的愿':esc(it.nick)+' 许的愿')):(mine?'你来做':'主厨：'+esc(it.nick));
+    const state=wish?(iClaimed?`<div class="state">你认领了这个愿望，到 cottage 再揭晓</div>`:claimed?`<div class="state">已经有人悄悄认领了</div>`:''):'';
+    const eid=esc(it.id);
+    let btns=`<button class="like${liked?' on':''}" data-a="like" data-id="${eid}" aria-pressed="${liked}">${wish?'我也想吃':'想吃'} +1${n?' · '+n:''}</button>`;
+    if(wish&&!claimed&&!mine)btns+=`<button class="claim" data-a="claim" data-id="${eid}">我来实现</button>`;
+    if(iClaimed)btns+=`<button data-a="unclaim" data-id="${eid}">放弃认领</button>`;
+    if(mine)btns+=`<button class="del" data-a="del" data-id="${eid}">${pendingDel===it.id?'确定删除？':'删除'}</button>`;
+    return `<article class="card ${wish?'wish':'cook'}${claimed?' claimed':''}${flash===it.id?' flash':''}" id="c-${eid}">
+      <div class="tag"><i>${wish?'我想吃':'我想做'}</i></div>
+      <h3>${esc(it.title)}</h3>${it.note?`<p class="note">${esc(it.note)}</p>`:''}
+      <div class="by">${who}</div>${state}<div class="foot">${btns}</div></article>`;
+  }
+  function render(){
+    const items=Store.get('items'),ids=new Set(items.map(i=>i.id));
+    const likes=Store.get('likes').filter(l=>ids.has(l.item));
+    document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filter));
+    const cooks=items.filter(i=>i.kind==='cook'),wishes=items.filter(i=>i.kind==='wish');
+    const vals=[cooks.length,wishes.length,wishes.filter(w=>!w.claimedBy).length,likes.length];
+    document.querySelectorAll('#stats b').forEach((b,i)=>b.textContent=loaded?vals[i]:'–');
+    if(!loaded){$('#board').innerHTML='';return}
+    let list=items.slice().sort((a,b)=>(b.created||0)-(a.created||0));
+    if(filter==='cook')list=list.filter(i=>i.kind==='cook');
+    if(filter==='wish')list=list.filter(i=>i.kind==='wish');
+    if(filter==='open')list=list.filter(i=>i.kind==='wish'&&!i.claimedBy);
+    if(filter==='mine')list=list.filter(i=>i.by===me||i.claimedBy===me||likes.some(l=>l.id===likeId(i.id)));
+    $('#board').innerHTML=list.length?list.map(i=>card(i,likes)).join(''):
+      `<div class="empty"><b>${items.length?'这里还空着':'板子还是空的'}</b>${items.length?'换个筛选看看，或者钉一张新的。':'先钉第一张吧：想做的菜，或者想吃的东西都行。'}</div>`;
+    if(flash){const el=document.getElementById('c-'+flash);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});const f=flash;setTimeout(()=>{if(flash===f){flash=null;el.classList.remove('flash')}},2600)}}
+  }
+  return {render};
+})();
+
+/* ---------- 视图注册：以后加新功能就在这里加一行 ---------- */
+const VIEWS=[
+  {key:'board',label:'吃什么许愿板',render:Board.render},
+  {key:'hotpot',label:'火锅抽签',soon:true,render:()=>{}},
+  {key:'snack',label:'盲盒零食',soon:true,render:()=>{}},
+];
+let current='board';
+$('#tabs').innerHTML=VIEWS.map(v=>`<a href="#${v.key}" data-v="${v.key}">${v.label}${v.soon?'<small>即将上线</small>':''}</a>`).join('');
+function route(){
+  const k=location.hash.slice(1);current=VIEWS.some(v=>v.key===k)?k:'board';
+  VIEWS.forEach(v=>{$('#view-'+v.key).hidden=v.key!==current});
+  document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===current));
+  renderAll();
+}
+function renderAll(){renderMembers();const v=VIEWS.find(v=>v.key===current);v&&v.render()}
+window.addEventListener('hashchange',route);
+Store.on(()=>{renderAll()});
+
+/* ---------- 启动与自动刷新 ---------- */
+$('#demo').hidden=Store.remote;
+let lastSync=0;
+async function sync(){
+  try{await Store.refresh();lastSync=Date.now();if(!loaded){loaded=true;setStatus(nick?'':'先在上面填个昵称，大家就知道是你啦');saveMe()}renderAll();
+    $('#sync').textContent=Store.remote?'已同步 · '+new Date(lastSync).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'';
+  }catch(e){setStatus(loaded?'刷新失败，稍后会自动重试':'连不上后台，请检查网络或后台网址')}
+}
+route();setStatus('正在加载…');sync();
+setInterval(()=>{if(document.visibilityState==='visible')sync()},(CFG.POLL_SECONDS||12)*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+}
+</script>
+</body>
+</html>
