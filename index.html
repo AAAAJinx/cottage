@@ -137,7 +137,7 @@ nav.tabs a small{font-size:11px;margin-left:4px;padding:1px 6px;border-radius:99
     <div>
       <h1>Cottage 跨年</h1>
       <p>两晚、一群人、一座小木屋。想做的、想吃的，先钉上来。</p>
-      <div class="who"><label for="nick"><span>我的昵称</span></label><input id="nick" maxlength="16" placeholder="填个名字再开始"></div>
+      <div class="who"><label for="nick"><span>我的昵称（换设备时填同一个就行）</span></label><input id="nick" maxlength="16" placeholder="填个名字再开始"></div>
     </div>
     <svg class="scene" viewBox="0 0 300 150" aria-hidden="true">
       <defs><g id="tree"><path d="M0 0 L-16 26 H-7 L-20 48 H-8 L-24 72 H24 L8 48 H20 L7 26 H16Z" fill="#183128"/><path d="M0 0 L-16 26 H-7 L-20 48 H-8 L-24 72 H0Z" fill="#2f5a4a"/><path d="M-12 26 H-4 M-15 48 H-5 M-19 72 H0" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="-3" y="72" width="6" height="10" fill="#3a2a1e"/></g></defs>
@@ -258,30 +258,70 @@ const Store=(()=>{
   };
 })();
 
-/* ---------- 我是谁 ---------- */
-let me=LS.get('cottage-uid','');if(!me){me='u'+newId();LS.set('cottage-uid',me)}
+/* ---------- 我是谁：身份 = 昵称。同一个昵称在任何设备上都是同一个人 ---------- */
+const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const nameId=n=>'n_'+norm(n);
 let nick=LS.get('cottage-nick','');
+let me=nick?nameId(nick):'';
+let legacy=LS.get('cottage-uid',''); // 旧版本留下的随机编号，整理时并到昵称名下
 $('#nick').value=nick;
-let nickTimer=null;
-$('#nick').addEventListener('input',e=>{nick=e.target.value.trim();LS.set('cottage-nick',nick);clearTimeout(nickTimer);nickTimer=setTimeout(saveMe,900)});
-let loaded=false;
-function saveMe(){
-  if(!loaded||!nick)return;
+let loaded=false,tidying=false;
+$('#nick').addEventListener('change',e=>{
+  const v=e.target.value.trim();if(v===nick)return;
+  const old=me;nick=v;LS.set('cottage-nick',nick);me=nick?nameId(nick):'';
+  // 改名：自己原来的卡片、+1、认领跟着新名字走
+  if(old&&me&&old!==me)tidy([[old,me]]);else tidy();
+  renderAll();
+});
+$('#nick').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+
+// 把 from 名下的所有东西搬到 to 名下
+async function move(from,to){
+  for(const it of Store.get('items').filter(i=>i.by===from))await Store.op({op:'patch',col:'items',id:it.id,data:{by:to}});
+  for(const it of Store.get('items').filter(i=>i.claimedBy===from))await Store.op({op:'patch',col:'items',id:it.id,data:{claimedBy:to}});
+  for(const l of Store.get('likes').filter(l=>l.uid===from)){
+    await Store.op({op:'del',col:'likes',id:l.id});
+    if(!Store.get('likes').some(x=>x.uid===to&&x.item===l.item))await Store.op({op:'put',col:'likes',id:l.item+'__'+to,data:{item:l.item,uid:to}});
+  }
+  const fromP=Store.get('people').find(p=>p.id===from);
+  if(fromP)await Store.op({op:'del',col:'people',id:from});
+  return fromP;
+}
+// 整理成员表：同名合并成一人；确保自己在成员表里
+async function tidy(extra=[]){
+  if(!loaded||tidying)return;
+  const moves=extra.slice();
+  if(legacy&&me&&legacy!==me)moves.push([legacy,me]);
+  for(const p of Store.get('people'))if(p.nick&&p.id!==nameId(p.nick))moves.push([p.id,nameId(p.nick)]);
   const mine=Store.get('people').find(p=>p.id===me);
-  if(mine&&mine.nick===nick)return;
-  Store.op({op:'patch',col:'people',id:me,data:{nick,joined:(mine&&mine.joined)||Date.now()}}).catch(()=>setStatus('昵称没保存上，等下会再试'));
+  if(!moves.length&&(!me||(mine&&mine.nick===nick)))return;
+  tidying=true;
+  try{
+    for(const [from,to] of moves){
+      if(from===to)continue;
+      const fromP=await move(from,to);
+      const t=Store.get('people').find(p=>p.id===to);
+      const nm=to===me?nick:((t&&t.nick)||(fromP&&fromP.nick));
+      const joined=Math.min((t&&t.joined)||Infinity,(fromP&&fromP.joined)||Infinity);
+      if(nm&&fromP)await Store.op({op:'patch',col:'people',id:to,data:{nick:nm,joined:isFinite(joined)?joined:Date.now()}});
+    }
+    if(legacy&&me){legacy='';try{localStorage.removeItem('cottage-uid')}catch(e){}}
+    const m=Store.get('people').find(p=>p.id===me);
+    if(me&&(!m||m.nick!==nick))await Store.op({op:'patch',col:'people',id:me,data:{nick,joined:(m&&m.joined)||Date.now()}});
+  }catch(e){setStatus('成员整理没完成，等下会自动再试')}
+  tidying=false;renderAll();
 }
 const needNick=()=>{if(nick)return false;setStatus('先在最上面填个昵称吧');$('#nick').focus();return true};
 
 /* ---------- 成员签到 ---------- */
 function ago(t){if(!t)return'';const m=Math.round((Date.now()-t)/60000);if(m<1)return'刚刚';if(m<60)return m+' 分钟前';const h=Math.round(m/60);if(h<24)return h+' 小时前';return Math.round(h/24)+' 天前'}
 function renderMembers(){
-  const people=Store.get('people').filter(p=>p.nick).sort((a,b)=>(a.joined||0)-(b.joined||0)),n=people.length;
+  const seen=new Set(),people=Store.get('people').filter(p=>p.nick).sort((a,b)=>(a.joined||0)-(b.joined||0)).filter(p=>{const k=norm(p.nick);if(seen.has(k))return false;seen.add(k);return true}),n=people.length;
   $('#memN').textContent=loaded?`${n}/${TOTAL}`:`–/${TOTAL}`;
   $('#memBtn').classList.toggle('full',n>=TOTAL);
   $('#memDots').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
   $('#memSub').textContent=n>=TOTAL?'全员到齐！':`还差 ${TOTAL-n} 位朋友，填了昵称就算加入`;
-  const rows=people.map((p,i)=>`<li class="on"><span class="n">${i+1}</span>${esc(p.nick)}${p.id===me?'（你）':''}<small>${ago(p.joined)}</small></li>`);
+  const rows=people.map((p,i)=>`<li class="on"><span class="n">${i+1}</span>${esc(p.nick)}${me&&norm(p.nick)===norm(nick)?'（你）':''}<small>${ago(p.joined)}</small></li>`);
   for(let i=n;i<TOTAL;i++)rows.push(`<li class="wait"><span class="n">${i+1}</span>等待加入…</li>`);
   $('#memList').innerHTML=rows.join('');
 }
@@ -336,6 +376,7 @@ const Board=(()=>{
     if(!Store.get('items').some(i=>i.id===id))return;
     try{
       if(a==='like'){
+        if(needNick())return;
         const has=Store.get('likes').some(l=>l.id===likeId(id));
         await Store.op(has?{op:'del',col:'likes',id:likeId(id)}:{op:'put',col:'likes',id:likeId(id),data:{item:id,uid:me}});
       }else if(a==='claim'){
@@ -352,7 +393,7 @@ const Board=(()=>{
 
   function card(it,likes){
     const n=likes.filter(l=>l.item===it.id).length,liked=likes.some(l=>l.id===likeId(it.id));
-    const mine=it.by===me,wish=it.kind==='wish',claimed=!!it.claimedBy,iClaimed=it.claimedBy===me;
+    const mine=!!me&&it.by===me,wish=it.kind==='wish',claimed=!!it.claimedBy,iClaimed=!!me&&it.claimedBy===me;
     const who=wish?(it.anon?(mine?'你匿名许的愿':'匿名许愿'):(mine?'你许的愿':esc(it.nick)+' 许的愿')):(mine?'你来做':'主厨：'+esc(it.nick));
     const state=wish?(iClaimed?`<div class="state">你认领了这个愿望，到 cottage 再揭晓</div>`:claimed?`<div class="state">已经有人悄悄认领了</div>`:''):'';
     const eid=esc(it.id);
@@ -377,7 +418,7 @@ const Board=(()=>{
     if(filter==='cook')list=list.filter(i=>i.kind==='cook');
     if(filter==='wish')list=list.filter(i=>i.kind==='wish');
     if(filter==='open')list=list.filter(i=>i.kind==='wish'&&!i.claimedBy);
-    if(filter==='mine')list=list.filter(i=>i.by===me||i.claimedBy===me||likes.some(l=>l.id===likeId(i.id)));
+    if(filter==='mine')list=list.filter(i=>me&&(i.by===me||i.claimedBy===me||likes.some(l=>l.id===likeId(i.id))));
     $('#board').innerHTML=list.length?list.map(i=>card(i,likes)).join(''):
       `<div class="empty"><b>${items.length?'这里还空着':'板子还是空的'}</b>${items.length?'换个筛选看看，或者钉一张新的。':'先钉第一张吧：想做的菜，或者想吃的东西都行。'}</div>`;
     if(flash){const el=document.getElementById('c-'+flash);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});const f=flash;setTimeout(()=>{if(flash===f){flash=null;el.classList.remove('flash')}},2600)}}
@@ -407,7 +448,7 @@ Store.on(()=>{renderAll()});
 $('#demo').hidden=Store.remote;
 let lastSync=0;
 async function sync(){
-  try{await Store.refresh();lastSync=Date.now();if(!loaded){loaded=true;setStatus(nick?'':'先在上面填个昵称，大家就知道是你啦');saveMe()}renderAll();
+  try{await Store.refresh();lastSync=Date.now();if(!loaded){loaded=true;setStatus(nick?'':'先在上面填个昵称，大家就知道是你啦')}tidy();renderAll();
     $('#sync').textContent=Store.remote?'已同步 · '+new Date(lastSync).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'';
   }catch(e){setStatus(loaded?'刷新失败，稍后会自动重试':'连不上后台，请检查网络或后台网址')}
 }
