@@ -169,6 +169,28 @@ button.slot{border-style:dashed}
 .selform .save{background:var(--pine);color:#fff;border-color:var(--pine)}
 .slot.mine{background:var(--gold);border:1px solid var(--gold);color:#2a1d00;font-weight:700}
 
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}
+.sw div{border-radius:14px;min-height:96px;padding:10px;display:flex;align-items:flex-end;color:#fff;font-weight:700;font-size:14px}
+.sw div.lt{color:#2a1a0e}
+@media(max-width:600px){.sw{grid-template-columns:repeat(3,minmax(0,1fr))}.sw div{min-height:72px}}
+.dgrid{display:grid;gap:14px;padding-bottom:48px;max-width:640px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.dcard h3{margin:0 0 8px;font-size:19px}
+.ideas{margin:0;padding-left:1.2em;color:var(--mute)}
+
+.pack{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;padding-bottom:48px;align-items:start}
+.pgrp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.pgrp h3{margin:4px 0 6px;font-size:18px}
+.pi{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px dashed var(--line);cursor:pointer}
+.pi:first-of-type{border-top:0}
+.pi input{width:22px;height:22px;flex:none;accent-color:#24453a}
+.pi span{flex:1}
+.pi small{display:block;color:var(--mute);font-size:13px}
+.pi.done span{color:var(--mute);text-decoration:line-through}
+.pi em{font-style:normal;font-size:12px;font-weight:700;color:var(--red);white-space:nowrap}
+.bar{flex:1 1 200px;height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:#24453a;border-radius:999px}
+
 /* coming soon */
 .soon{max-width:640px;margin:28px 0 48px;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:24px}
 .soon h2{margin:0 0 8px;font-size:30px}
@@ -245,6 +267,26 @@ button.slot{border-style:dashed}
     <p class="vsub">到了 cottage 之后玩个游戏，赢的先选房。选好了在这里填上名字就行。</p>
     <div class="roomsum" id="roomsum"></div>
     <div class="rooms" id="rooms"></div>
+  </section>
+
+  <!-- 视图：Dress Code -->
+  <section id="view-dress" hidden>
+    <a class="back" href="#">← 回到 cottage</a>
+    <h2 class="vt">Dress Code：红色 / 棕色</h2>
+    <p class="vsub">全员红色或棕色系，到 cottage 一起拍合照。深浅、单品随意，只要是这两个色系就行。</p>
+    <div class="sw" id="sw"></div>
+    <div class="dgrid">
+      <div class="dcard"><h3>穿搭参考</h3><ul class="ideas"><li>红色或酒红色的毛衣、卫衣</li><li>棕色灯芯绒裤子或外套</li><li>红棕格子衬衫</li><li>驼色大衣、棕色靴子</li><li>红围巾、红帽子当点缀</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 视图：出发清单 -->
+  <section id="view-pack" hidden>
+    <a class="back" href="#">← 回到 cottage</a>
+    <h2 class="vt">出发清单</h2>
+    <p class="vsub">房子不提供毛巾，记得自己带。打勾只是给自己看的，进度会显示给大家。</p>
+    <div class="roomsum" id="packsum"></div>
+    <div class="pack" id="pack"></div>
   </section>
 
   <!-- 视图：即将开放 -->
@@ -343,6 +385,7 @@ async function move(from,to){
     if(!Store.get('likes').some(x=>x.uid===to&&x.item===l.item))await Store.op({op:'put',col:'likes',id:l.item+'__'+to,data:{item:l.item,uid:to}});
   }
   for(const b of Store.get('beds').filter(b=>b.uid===from))await Store.op({op:'put',col:'beds',id:b.id,data:{uid:to,nick:b.nick||''}});
+  for(const col of ['outfits','packed'])for(const o of Store.get(col).filter(o=>o.id===from)){if(!Store.get(col).some(x=>x.id===to)){const d={...o};delete d.id;await Store.op({op:'put',col,id:to,data:d})}await Store.op({op:'del',col,id:from})}
   const fromP=Store.get('people').find(p=>p.id===from);
   if(fromP)await Store.op({op:'del',col:'people',id:from});
   return fromP;
@@ -506,7 +549,6 @@ const shortNames=s=>{const n=splitNames(s);return n.map(x=>[...x].slice(0,4).joi
 const SOON={
   hotpot:{t:'火锅抽签',d:'每个人在这里抽一个火锅品类负责采购，抽到就锁定，不会撞。',li:['肉、海鲜、丸滑、蔬菜菌菇、主食、锅底、蘸料、饮料……','有想法的人可以直接认领品类']},
   snack:{t:'盲盒零食',d:'每人抽一张主题卡，按主题去买零食，到 cottage 再一起揭晓。',li:['主题卡例如：童年回忆、只买红色包装、深夜罪恶……','现场打分、颁奖']},
-  dress:{t:'Dress Code',d:'每天一个穿搭主题，到 cottage 一起换上拍合照。玩法还在商量。',li:['可以大家投票选主题','也可以每人抽一张穿搭卡']},
 };
 
 /* ---------- 平面图 ---------- */
@@ -604,9 +646,10 @@ function hotspots(){
     {go:'board',x:297,y:277,label:'厨房 · 做什么菜',pos:'above'},
     {go:'hotpot',x:150,y:340,label:'火锅抽签',pos:'above',soon:true},
     {go:'snack',x:130,y:186,label:'零食盲盒',pos:'above',soon:true},
-    {go:'dress',x:222,y:268,label:'Dress Code',pos:'below',soon:true},
+    {go:'dress',x:222,y:268,label:'Dress Code · 红/棕',pos:'below'},
     ...roomHs,
-    {go:'floor:2',x:316,y:446,label:'上二楼',pos:'below',nav:true},
+    {go:'pack',x:320,y:500,label:'出发清单',pos:'left'},
+    {go:'floor:2',x:350,y:440,label:'上二楼',pos:'above',nav:true},
   ];
   return [...roomHs,{go:'floor:1',x:356,y:420,label:'下一楼',pos:'left',nav:true}];
 }
@@ -628,9 +671,10 @@ function renderMap(){
   const acts=[
     {go:'board',t:'厨房 · 吃什么许愿板',s:`${items.length} 张卡片`,live:true},
     {go:'rooms',t:'卧室 · 分房间',s:`${Object.keys(m).length}/5 间已定`,live:true},
+    {go:'pack',t:'门口 · 出发清单',s:`${packDone()}/${TOTAL} 人已全部打勾`,live:true},
     {go:'hotpot',t:'餐桌 · 火锅抽签'},
     {go:'snack',t:'客厅茶几 · 零食盲盒'},
-    {go:'dress',t:'客厅里的大家 · Dress Code'},
+    {go:'dress',t:'客厅里的大家 · Dress Code',s:'红色 / 棕色',live:true},
   ];
   $('#acts').innerHTML=acts.map(a=>`<li><a href="#${a.go}"><span><b>${a.t}</b>${a.s?'<br><span>'+esc(a.s)+'</span>':''}</span><em class="${a.live?'':'later'}">${a.live?'开放中':'即将开放'}</em></a></li>`).join('');
 }
@@ -672,6 +716,32 @@ $('#rooms').addEventListener('submit',async e=>{
   try{await Store.op(v?{op:'put',col:'roomsel',id,data:{names:v,by:me||'',at:Date.now()}}:{op:'del',col:'roomsel',id})}catch(err){setStatus('没成功，请检查网络再试')}
 });
 
+/* ---------- Dress Code ---------- */
+const SWATCH=[['正红','#b3261e'],['酒红','#7a1f2b'],['砖红','#a4442c'],['棕色','#7a4a24'],['驼色','#c49a6c','lt']];
+$('#sw').innerHTML=SWATCH.map(([n,c,cl])=>`<div class="${cl||''}" style="background:${c}">${n}</div>`).join('');
+function renderDress(){}
+
+/* ---------- 出发清单 ---------- */
+const PACK=[
+  {g:'一定要带',items:[['towel','毛巾、浴巾','房子不提供','!'],['wash','洗漱用品','牙刷牙膏、洗发水、沐浴露、护肤品'],['clothes','换洗衣物、睡衣'],['id','证件、银行卡','买酒可能要查证件'],['charge','充电器、充电宝']]},
+  {g:'保暖和舒适',items:[['warm','保暖外套、帽子、手套'],['boots','雪地靴或防滑鞋'],['slip','室内拖鞋'],['meds','常用药品','感冒药、肠胃药、创可贴']]},
+  {g:'这次活动',items:[['dress','Dress Code 衣服','红色或棕色系'],['food','许愿板上认领的食材','出发前再看一眼厨房的许愿板'],['bag','几个购物袋、保鲜盒','装剩菜、带零食']]},
+];
+const PACK_KEYS=PACK.flatMap(g=>g.items.map(i=>i[0]));
+const myPack=()=>{const d=Store.get('packed').find(o=>o.id===me);return new Set((d&&d.done)||[])};
+const packDone=()=>Store.get('packed').filter(o=>PACK_KEYS.every(k=>(o.done||[]).includes(k))).length;
+function renderPack(){
+  const done=myPack(),n=PACK_KEYS.filter(k=>done.has(k)).length;
+  $('#packsum').innerHTML=`<span><b>${n}/${PACK_KEYS.length}</b> 我已打勾</span><span class="bar"><i style="width:${Math.round(n/PACK_KEYS.length*100)}%"></i></span><span>${packDone()}/${TOTAL} 人已全部打勾</span>`;
+  $('#pack').innerHTML=PACK.map(g=>`<div class="pgrp"><h3>${g.g}</h3>${g.items.map(([k,t,s,imp])=>`<label class="pi${done.has(k)?' done':''}"><input type="checkbox" data-k="${k}"${done.has(k)?' checked':''}><span>${t}${s?`<small>${s}</small>`:''}</span>${imp?'<em>别忘了</em>':''}</label>`).join('')}</div>`).join('');
+}
+$('#pack').addEventListener('change',async e=>{
+  const c=e.target.closest('input[data-k]');if(!c)return;
+  if(needNick()){c.checked=!c.checked;return}
+  const done=myPack();c.checked?done.add(c.dataset.k):done.delete(c.dataset.k);
+  try{await Store.op({op:'put',col:'packed',id:me,data:{done:[...done],at:Date.now()}})}catch(err){setStatus('没保存上，请检查网络再试')}
+});
+
 /* ---------- 视图切换：以后加新功能就在这里加 ---------- */
 let current='map';
 function route(){
@@ -679,13 +749,15 @@ function route(){
   const prev=current;
   if(k==='board')current='board';
   else if(k==='rooms'||k.startsWith('rooms-')){current='rooms';focusRoom=k.slice(6);scrollRoom=!!focusRoom}
+  else if(k==='dress')current='dress';
+  else if(k==='pack')current='pack';
   else if(SOON[k]){current='soon';const s=SOON[k];$('#soonT').textContent=s.t;$('#soonD').textContent=s.d+'（即将开放）';$('#soonL').innerHTML=s.li.map(x=>`<li>${esc(x)}</li>`).join('')}
   else current='map';
-  ['map','board','rooms','soon'].forEach(v=>{$('#view-'+v).hidden=v!==current});
+  ['map','board','rooms','dress','pack','soon'].forEach(v=>{$('#view-'+v).hidden=v!==current});
   if(prev!==current||current!=='rooms'||!focusRoom)window.scrollTo(0,0);
   renderAll();
 }
-function renderAll(){renderMembers();if(current==='map')renderMap();if(current==='board')Board.render();if(current==='rooms'&&!editing)renderRooms()}
+function renderAll(){renderMembers();if(current==='map')renderMap();if(current==='board')Board.render();if(current==='rooms'&&!editing)renderRooms();if(current==='dress')renderDress();if(current==='pack')renderPack()}
 window.addEventListener('hashchange',route);
 Store.on(()=>{renderAll()});
 
