@@ -31,16 +31,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 
 /* header */
 header{background:var(--pine);color:#f4f7f4;position:relative;z-index:20}
-header .scene{overflow:hidden}
-header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;padding-top:28px;padding-bottom:18px}
+header .wrap{padding-top:22px;padding-bottom:18px;padding-right:150px}
+@media(max-width:600px){header .wrap{padding-top:58px;padding-right:max(4vw,14px)}}
 header h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;text-wrap:balance}
 header p{margin:8px 0 0;color:#cfe0d5;max-width:60ch}
-.scene{width:min(300px,38vw);height:auto;display:block}
 .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
 .who input{background:#ffffff1f;border:1px solid #ffffff40;color:#fff;border-radius:10px;padding:8px 12px;min-height:44px;font-size:16px;width:12em}
 .who input::placeholder{color:#cfe0d5}
 .who span{font-size:14px;color:#cfe0d5}
-@media(max-width:600px){header .wrap{grid-template-columns:1fr}.scene{width:100%;max-width:340px;order:-1}}
 .mem{position:absolute;top:12px;right:max(4vw,14px);z-index:3;display:flex;gap:8px;align-items:center;background:#ffffff26;border:1px solid #ffffff4d;color:#fff;border-radius:999px;padding:6px 14px 6px 8px;font-size:14px}
 .mem b{font-size:15px}
 .mem .dots{display:flex;gap:3px}
@@ -60,11 +58,6 @@ header p{margin:8px 0 0;color:#cfe0d5;max-width:60ch}
 .memPanel li small{margin-left:auto;font-size:12px;color:var(--mute);white-space:nowrap}
 
 /* tabs */
-nav.tabs{background:var(--pine);border-top:1px solid #ffffff1f;position:relative;z-index:10}
-nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
-nav.tabs a{flex:none;color:#cfe0d5;text-decoration:none;padding:12px 16px;min-height:44px;border-bottom:3px solid transparent;font-weight:500}
-nav.tabs a.on{color:#fff;border-bottom-color:var(--gold)}
-nav.tabs a small{font-size:11px;margin-left:4px;padding:1px 6px;border-radius:999px;background:#ffffff26}
 
 .banner{margin:14px 0 0;padding:10px 14px;border-radius:12px;font-size:14px;background:light-dark(#fff4d6,#3a2f12);color:light-dark(#6b4a00,#f2d58a)}
 .status{font-size:14px;color:var(--mute);margin:8px 0 0;min-height:1.4em}
@@ -118,6 +111,64 @@ nav.tabs a small{font-size:11px;margin-left:4px;padding:1px 6px;border-radius:99
 .empty{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--mute);background:var(--card);border:2px dashed var(--line);border-radius:18px}
 .empty b{display:block;font-family:"ZCOOL KuaiLe",sans-serif;font-weight:400;font-size:24px;color:var(--ink);margin-bottom:6px}
 
+
+/* views, map, rooms */
+.back{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0;color:var(--ink);font-weight:700;text-decoration:none;min-height:44px;padding:0 4px}
+.vt{margin:4px 0 0;font-size:clamp(26px,4vw,34px);line-height:1.1}
+.vsub{margin:4px 0 0;color:var(--mute)}
+.mapview{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:24px;align-items:start;padding:16px 0 40px}
+@media(max-width:860px){.mapview{grid-template-columns:1fr}}
+.map{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 10px 6px}
+.map svg{display:block;width:100%;height:auto}
+.seg{display:flex;gap:6px;margin:0 0 8px}
+.seg button{flex:1;min-height:40px;border-radius:999px;font-weight:700}
+.seg button.on{background:var(--pine);color:#fff;border-color:var(--pine)}
+.mapnote{font-size:12px;color:var(--mute);margin:6px 4px 2px}
+.hs{cursor:pointer;outline:none}
+.hs .pulse{fill:#c8283f;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+.hs .dot{fill:#c8283f;stroke:#fff;stroke-width:2.5}
+.hs.soon .dot,.hs.soon .pulse{fill:#e0a526}
+.hs.nav .dot,.hs.nav .pulse{fill:#24453a}
+.hs .lb rect{fill:#18261f;opacity:.86}
+.hs .lb text{fill:#fff;font:700 12.5px "Noto Sans SC",sans-serif}
+.hs:hover .lb rect,.hs:focus-visible .lb rect{opacity:1}
+.hs:focus-visible .dot{stroke:#e0a526;stroke-width:4}
+.crowd{cursor:pointer}
+.tok text{font:700 9px "Noto Sans SC",sans-serif;fill:#fff}
+@keyframes pulse{from{transform:scale(.6);opacity:.6}to{transform:scale(2);opacity:0}}
+.acts h2{margin:0 0 4px;font-size:24px}
+.acts p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.acts ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.acts a{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:52px}
+.acts a b{font-weight:700}
+.acts a span{color:var(--mute);font-size:13px}
+.acts a em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:light-dark(#fde7ea,#4a1c24);color:var(--red)}
+.acts a em.later{background:light-dark(#fbf0d4,#3a2f12);color:light-dark(#8a5a00,#f2c14e)}
+.roomsum{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:14px 0;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.roomsum b{font-size:22px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:0 0 48px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;scroll-margin-top:20px;transition:box-shadow .3s}
+.room.focus{box-shadow:0 0 0 4px var(--gold)}
+.rh{display:flex;align-items:baseline;gap:8px}
+.rh h3{margin:0;font-size:20px}
+.rh b{margin-left:auto;font-size:15px;color:var(--mute)}
+.rn{margin:2px 0 10px;font-size:13px;color:var(--mute)}
+.bed{padding:10px 0;border-top:1px dashed var(--line)}
+.bt{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{min-height:44px;border-radius:999px;padding:8px 14px;font-size:15px;display:inline-flex;align-items:center}
+button.slot{border-style:dashed}
+.slot.taken{background:var(--soft);border:1px solid var(--line);font-weight:500}
+.beds{margin:0 0 12px;font-weight:700}
+.beds span{font-weight:400;color:var(--mute);margin-left:6px;font-size:13px}
+.who2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who2 b{font-size:18px}
+.who2 button{min-height:40px;font-size:14px}
+.selform label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.selform input{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);min-height:44px;margin-bottom:8px}
+.selform .save{background:var(--pine);color:#fff;border-color:var(--pine)}
+.slot.mine{background:var(--gold);border:1px solid var(--gold);color:#2a1d00;font-weight:700}
+
 /* coming soon */
 .soon{max-width:640px;margin:28px 0 48px;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:24px}
 .soon h2{margin:0 0 8px;font-size:30px}
@@ -136,24 +187,11 @@ nav.tabs a small{font-size:11px;margin-left:4px;padding:1px 6px;border-radius:99
   <div class="wrap">
     <div>
       <h1>Cottage 跨年</h1>
-      <p>两晚、一群人、一座小木屋。想做的、想吃的，先钉上来。</p>
+      <p>两晚、十个人、一座木屋。点房子里闪烁的圆点，进入各个活动。</p>
       <div class="who"><label for="nick"><span>我的昵称（换设备时填同一个就行）</span></label><input id="nick" maxlength="16" placeholder="填个名字再开始"></div>
     </div>
-    <svg class="scene" viewBox="0 0 300 150" aria-hidden="true">
-      <defs><g id="tree"><path d="M0 0 L-16 26 H-7 L-20 48 H-8 L-24 72 H24 L8 48 H20 L7 26 H16Z" fill="#183128"/><path d="M0 0 L-16 26 H-7 L-20 48 H-8 L-24 72 H0Z" fill="#2f5a4a"/><path d="M-12 26 H-4 M-15 48 H-5 M-19 72 H0" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="-3" y="72" width="6" height="10" fill="#3a2a1e"/></g></defs>
-      <ellipse cx="150" cy="148" rx="170" ry="20" fill="#f4f7f4"/>
-      <use href="#tree" x="34" y="56"/><use href="#tree" x="268" y="48"/><use href="#tree" x="240" y="70"/>
-      <path d="M100 82 L150 46 L200 82 V132 H100Z" fill="#8a4b32"/><path d="M150 46 L200 82 V132 H150Z" fill="#6f3a26"/>
-      <path d="M92 86 L150 42 L208 86" fill="none" stroke="#f4f7f4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="114" y="94" width="22" height="18" rx="2" fill="#f2c14e"/><rect x="164" y="94" width="22" height="18" rx="2" fill="#f2c14e"/>
-      <path d="M125 94v18M114 103h22M175 94v18M164 103h22" stroke="#6f3a26" stroke-width="2"/>
-      <rect x="143" y="108" width="14" height="24" fill="#3a2a1e"/>
-      <rect x="176" y="50" width="10" height="20" fill="#5c3223"/><circle cx="184" cy="40" r="5" fill="#ffffff55"/><circle cx="190" cy="28" r="7" fill="#ffffff33"/>
-      <g fill="#fff"><circle cx="20" cy="20" r="1.6"/><circle cx="80" cy="12" r="1.2"/><circle cx="130" cy="24" r="1.4"/><circle cx="230" cy="16" r="1.6"/><circle cx="286" cy="26" r="1.2"/><circle cx="60" cy="40" r="1"/><circle cx="214" cy="38" r="1.2"/></g>
-    </svg>
   </div>
 </header>
-<nav class="tabs" aria-label="功能"><div class="wrap" id="tabs"></div></nav>
 
 <main class="wrap">
   <p class="banner" id="demo" hidden>演示模式：还没有填后台网址，数据只存在这台设备上，别人看不到。</p>
@@ -161,6 +199,8 @@ nav.tabs a small{font-size:11px;margin-left:4px;padding:1px 6px;border-radius:99
 
   <!-- 视图：许愿板 -->
   <section id="view-board" hidden>
+    <a class="back" href="#">← 回到 cottage</a>
+    <h2 class="vt">厨房 · 吃什么许愿板</h2>
     <div class="stats" id="stats">
       <div class="stat"><b>–</b><span>道想做的菜</span></div><div class="stat"><b>–</b><span>个愿望</span></div><div class="stat hot"><b>–</b><span>个愿望待认领</span></div><div class="stat"><b>–</b><span>个 +1</span></div>
     </div>
@@ -182,16 +222,35 @@ nav.tabs a small{font-size:11px;margin-left:4px;padding:1px 6px;border-radius:99
     <div class="board" id="board" aria-live="polite"></div>
   </section>
 
-  <!-- 视图：火锅抽签（即将上线） -->
-  <section id="view-hotpot" hidden>
-    <div class="soon"><h2>火锅抽签</h2><p>即将上线。到时候每个人在这里抽一个火锅品类负责采购。</p>
-      <ul><li>肉、海鲜、丸滑、蔬菜菌菇、主食、锅底、蘸料、饮料……</li><li>先到先抽，抽到就锁定，不会撞</li><li>有想法的人可以直接认领品类</li></ul></div>
+  <!-- 视图：房子平面图（首页） -->
+  <section id="view-map" hidden>
+    <div class="mapview">
+      <div class="map">
+        <div class="seg" role="group" aria-label="楼层"><button data-floor="1">一楼</button><button data-floor="2">二楼</button></div>
+        <svg id="mapsvg" viewBox="0 0 400 540" role="img" aria-label="cottage 平面图"></svg>
+        <p class="mapnote">按 Airbnb 照片画的示意图，房间位置不一定准确。</p>
+      </div>
+      <div class="acts">
+        <h2>房子里的活动</h2>
+        <p>点图上的圆点，或者直接点下面。</p>
+        <ul id="acts"></ul>
+      </div>
+    </div>
   </section>
 
-  <!-- 视图：盲盒零食（即将上线） -->
-  <section id="view-snack" hidden>
-    <div class="soon"><h2>盲盒零食</h2><p>即将上线。每人抽一张主题卡，按主题去买零食，到 cottage 再一起揭晓。</p>
-      <ul><li>主题卡例如：童年回忆、只买红色包装、深夜罪恶……</li><li>清单先藏起来，到现场才公开</li><li>现场打分、颁奖</li></ul></div>
+  <!-- 视图：分房间 -->
+  <section id="view-rooms" hidden>
+    <a class="back" href="#">← 回到 cottage</a>
+    <h2 class="vt">分房间</h2>
+    <p class="vsub">到了 cottage 之后玩个游戏，赢的先选房。选好了在这里填上名字就行。</p>
+    <div class="roomsum" id="roomsum"></div>
+    <div class="rooms" id="rooms"></div>
+  </section>
+
+  <!-- 视图：即将开放 -->
+  <section id="view-soon" hidden>
+    <a class="back" href="#">← 回到 cottage</a>
+    <div class="soon"><h2 id="soonT"></h2><p id="soonD"></p><ul id="soonL"></ul></div>
   </section>
 
   <p class="sync" id="sync"></p>
@@ -283,6 +342,7 @@ async function move(from,to){
     await Store.op({op:'del',col:'likes',id:l.id});
     if(!Store.get('likes').some(x=>x.uid===to&&x.item===l.item))await Store.op({op:'put',col:'likes',id:l.item+'__'+to,data:{item:l.item,uid:to}});
   }
+  for(const b of Store.get('beds').filter(b=>b.uid===from))await Store.op({op:'put',col:'beds',id:b.id,data:{uid:to,nick:b.nick||''}});
   const fromP=Store.get('people').find(p=>p.id===from);
   if(fromP)await Store.op({op:'del',col:'people',id:from});
   return fromP;
@@ -315,8 +375,9 @@ const needNick=()=>{if(nick)return false;setStatus('先在最上面填个昵称�
 
 /* ---------- 成员签到 ---------- */
 function ago(t){if(!t)return'';const m=Math.round((Date.now()-t)/60000);if(m<1)return'刚刚';if(m<60)return m+' 分钟前';const h=Math.round(m/60);if(h<24)return h+' 小时前';return Math.round(h/24)+' 天前'}
+function peopleList(){const seen=new Set();return Store.get('people').filter(p=>p.nick).sort((a,b)=>(a.joined||0)-(b.joined||0)).filter(p=>{const k=norm(p.nick);if(seen.has(k))return false;seen.add(k);return true})}
 function renderMembers(){
-  const seen=new Set(),people=Store.get('people').filter(p=>p.nick).sort((a,b)=>(a.joined||0)-(b.joined||0)).filter(p=>{const k=norm(p.nick);if(seen.has(k))return false;seen.add(k);return true}),n=people.length;
+  const people=peopleList(),n=people.length;
   $('#memN').textContent=loaded?`${n}/${TOTAL}`:`–/${TOTAL}`;
   $('#memBtn').classList.toggle('full',n>=TOTAL);
   $('#memDots').innerHTML=Array.from({length:TOTAL},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
@@ -426,21 +487,205 @@ const Board=(()=>{
   return {render};
 })();
 
-/* ---------- 视图注册：以后加新功能就在这里加一行 ---------- */
-const VIEWS=[
-  {key:'board',label:'吃什么许愿板',render:Board.render},
-  {key:'hotpot',label:'火锅抽签',soon:true,render:()=>{}},
-  {key:'snack',label:'盲盒零食',soon:true,render:()=>{}},
+/* ---------- 房间与床位（照着 Airbnb 照片） ---------- */
+const ROOMS=[
+  {id:'r1',name:'卧室 1',floor:1,note:'一楼 · 有门通往露台',beds:[{id:'k',type:'King 床',slots:2,r:[272,96,72,80]}]},
+  {id:'r2',name:'卧室 2',floor:1,note:'一楼 · 挨着洗衣房',beds:[{id:'q',type:'Queen 床',slots:2,r:[40,428,56,66]}]},
+  {id:'r3',name:'卧室 3',floor:2,note:'二楼 · 斜顶',beds:[{id:'q',type:'Queen 床',slots:2,r:[40,352,56,64]},{id:'s',type:'单人床',slots:1,r:[138,446,28,56]}]},
+  {id:'r4',name:'卧室 4',floor:2,note:'二楼阁楼 · 推拉谷仓门、三角大窗，另有一张沙发',beds:[{id:'q',type:'Queen 床',slots:2,r:[262,100,56,64]}]},
+  {id:'r5',name:'卧室 5',floor:2,note:'二楼 · 斜顶',beds:[{id:'q',type:'Queen 床',slots:2,r:[198,352,56,64]},{id:'s',type:'单人床',slots:1,r:[290,446,28,56]}]},
 ];
-let current='board';
-$('#tabs').innerHTML=VIEWS.map(v=>`<a href="#${v.key}" data-v="${v.key}">${v.label}${v.soon?'<small>即将上线</small>':''}</a>`).join('');
+const slotId=(r,b,i)=>`${r.id}-${b.id}-${i}`;
+const capOf=r=>r.beds.reduce((s,b)=>s+b.slots,0);
+const TOTAL_SLOTS=ROOMS.reduce((s,r)=>s+capOf(r),0);
+function selMap(){const m={};for(const s of Store.get('roomsel'))if(s.names)m[s.id]=s;return m}
+const splitNames=s=>String(s||'').split(/[&＆、,，/\s]+/).filter(Boolean);
+const shortNames=s=>{const n=splitNames(s);return n.map(x=>[...x].slice(0,4).join('')).join('&')||s};
+
+/* ---------- 即将开放的活动 ---------- */
+const SOON={
+  hotpot:{t:'火锅抽签',d:'每个人在这里抽一个火锅品类负责采购，抽到就锁定，不会撞。',li:['肉、海鲜、丸滑、蔬菜菌菇、主食、锅底、蘸料、饮料……','有想法的人可以直接认领品类']},
+  snack:{t:'盲盒零食',d:'每人抽一张主题卡，按主题去买零食，到 cottage 再一起揭晓。',li:['主题卡例如：童年回忆、只买红色包装、深夜罪恶……','现场打分、颁奖']},
+  dress:{t:'Dress Code',d:'每天一个穿搭主题，到 cottage 一起换上拍合照。玩法还在商量。',li:['可以大家投票选主题','也可以每人抽一张穿搭卡']},
+};
+
+/* ---------- 平面图 ---------- */
+const C={wall:'#5c3223',floor:'#ecd3a8',floor2:'#e9cfa2',tile:'#e2e6e3',deck:'#b98f5c',snow:'#f4f7f4',win:'#bfe1ef',wood:'#4a3020',ink:'#6f3a26'};
+const lbl=(x,y,t)=>`<text x="${x}" y="${y}" font-family="Noto Sans SC,sans-serif" font-size="12" font-weight="700" fill="${C.ink}">${t}</text>`;
+const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="12" fill="#2f5a4a"/><circle r="7" cx="-3" cy="-3" fill="#3d7060"/></g>`;
+function bedSvg(b){
+  const [x,y,w,hh]=b.r,two=b.slots>1;
+  const pw=two?(w-14)/2:w-10;
+  let s=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4" fill="#5c4a3a"/><rect x="${x+3}" y="${y+hh*.3}" width="${w-6}" height="${hh*.7-3}" rx="3" fill="#7f8a99"/>`;
+  s+=two?`<rect x="${x+5}" y="${y+5}" width="${pw}" height="11" rx="3" fill="#f1efe8"/><rect x="${x+9+pw}" y="${y+5}" width="${pw}" height="11" rx="3" fill="#f1efe8"/>`:`<rect x="${x+5}" y="${y+5}" width="${pw}" height="10" rx="3" fill="#f1efe8"/>`;
+  return s;
+}
+const FLOOR1=`
+<rect width="400" height="540" fill="${C.snow}"/>
+${tree(14,40)}${tree(390,60,.9)}${tree(8,300,.8)}
+<rect x="20" y="14" width="360" height="66" fill="${C.deck}"/>
+${Array.from({length:29},(_,i)=>`<line x1="${32+i*12}" y1="14" x2="${32+i*12}" y2="80" stroke="#a37a48" stroke-width="1"/>`).join('')}
+<rect x="40" y="30" width="18" height="18" rx="4" fill="#6b4a33"/><rect x="64" y="30" width="18" height="18" rx="4" fill="#6b4a33"/><circle cx="350" cy="40" r="10" fill="#333"/>
+<text x="196" y="52" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="12" font-weight="700" fill="#fff">露台</text>
+<rect x="20" y="80" width="360" height="440" fill="${C.floor}"/>
+<rect x="240" y="200" width="140" height="170" fill="${C.tile}"/>
+<ellipse cx="130" cy="190" rx="72" ry="46" fill="#8a4b32" opacity=".85"/>
+<rect x="95" y="88" width="70" height="10" fill="${C.wood}"/><rect x="100" y="86" width="60" height="5" fill="#222"/>
+<rect x="108" y="172" width="44" height="28" rx="3" fill="#3a2a1e"/><rect x="122" y="180" width="16" height="10" fill="#f1efe8"/>
+<rect x="46" y="150" width="30" height="30" rx="9" fill="#9aa66b"/><rect x="184" y="150" width="30" height="30" rx="9" fill="#9aa66b"/>
+<rect x="75" y="222" width="110" height="26" rx="8" fill="#7d7f86"/><rect x="75" y="240" width="110" height="8" rx="3" fill="#66686f"/>
+<rect x="206" y="234" width="22" height="22" rx="4" fill="#222"/><circle cx="217" cy="245" r="4" fill="#555"/>
+<circle cx="34" cy="96" r="9" fill="#3d7060"/><circle cx="226" cy="96" r="9" fill="#3d7060"/>
+${lbl(30,126,'客厅')}
+<rect x="55" y="322" width="150" height="36" rx="3" fill="${C.wood}"/>
+${Array.from({length:5},(_,i)=>`<rect x="${66+i*28}" y="307" width="16" height="12" rx="3" fill="#6b4a33"/><rect x="${66+i*28}" y="361" width="16" height="12" rx="3" fill="#6b4a33"/>`).join('')}
+<rect x="38" y="332" width="12" height="16" rx="3" fill="#6b4a33"/><rect x="210" y="332" width="12" height="16" rx="3" fill="#6b4a33"/>
+<circle cx="150" cy="340" r="10" fill="#c8283f"/><circle cx="150" cy="340" r="6" fill="#f2c14e"/>
+<path d="M146 326q-3-5 0-9M154 326q3-5 0-9" stroke="#fff" stroke-width="1.6" fill="none" opacity=".9"/>
+${lbl(30,298,'餐厅')}
+<rect x="236" y="276" width="8" height="8" fill="#a37a48"/>
+<rect x="245" y="205" width="105" height="22" fill="#f1efe8" stroke="#cfcac0"/><rect x="352" y="205" width="26" height="122" fill="#f1efe8" stroke="#cfcac0"/>
+${[258,272,286,300].map(x=>`<circle cx="${x}" cy="216" r="4" fill="#555"/>`).join('')}
+<rect x="352" y="330" width="26" height="36" rx="2" fill="#b9bec2"/>
+<rect x="262" y="262" width="70" height="30" rx="3" fill="#d9d6cf" stroke="#b8b2a6"/><rect x="286" y="268" width="22" height="12" rx="2" fill="#9aa6ad"/>
+${[275,297,319].map(x=>`<circle cx="${x}" cy="303" r="6" fill="#222"/>`).join('')}
+<rect x="300" y="76" width="44" height="8" fill="${C.win}"/>
+<rect x="256" y="98" width="12" height="12" fill="#6b4a33"/><rect x="348" y="98" width="12" height="12" fill="#6b4a33"/>
+<rect x="168" y="420" width="38" height="38" fill="#cfe3ea" stroke="#9fbfca"/><ellipse cx="230" cy="432" rx="8" ry="10" fill="#fff" stroke="#bbb"/>
+<rect x="214" y="476" width="26" height="26" rx="3" fill="#fff" stroke="#bbb"/><circle cx="227" cy="489" r="7" fill="none" stroke="#9aa"/>
+${lbl(168,512,'浴室·洗衣')}
+${Array.from({length:9},(_,i)=>`<line x1="${262+i*12}" y1="422" x2="${262+i*12}" y2="470" stroke="#a37a48" stroke-width="2"/>`).join('')}
+${lbl(262,490,'楼梯')}
+<g fill="none" stroke="${C.wall}" stroke-width="6" stroke-linecap="square"><rect x="20" y="80" width="360" height="440"/></g>
+<rect x="40" y="77" width="180" height="6" fill="${C.win}"/>
+<rect x="300" y="516" width="40" height="8" fill="${C.floor}"/>
+<text x="320" y="536" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="10" fill="${C.ink}">门口</text>
+<g stroke="${C.wall}" stroke-width="4" stroke-linecap="square">
+<line x1="240" y1="80" x2="240" y2="200"/><line x1="240" y1="200" x2="290" y2="200"/><line x1="330" y1="200" x2="380" y2="200"/>
+<line x1="20" y1="410" x2="100" y2="410"/><line x1="130" y1="410" x2="175" y2="410"/><line x1="205" y1="410" x2="250" y2="410"/>
+<line x1="160" y1="410" x2="160" y2="520"/><line x1="250" y1="410" x2="250" y2="520"/></g>`;
+const FLOOR2=`
+<rect width="400" height="540" fill="${C.snow}"/>
+${tree(14,40)}${tree(390,60,.9)}${tree(60,30,.7)}${tree(330,24,.8)}
+<rect x="20" y="80" width="360" height="440" fill="${C.floor2}"/>
+<defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#d8b98a" stroke-width="3"/></pattern></defs>
+<rect x="20" y="80" width="220" height="200" fill="${C.snow}"/><rect x="20" y="80" width="220" height="200" fill="url(#hatch)" opacity=".7"/>
+<text x="130" y="176" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="12" font-weight="700" fill="${C.ink}">挑空</text>
+<text x="130" y="194" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="11" fill="${C.ink}">往下看是客厅</text>
+<line x1="20" y1="280" x2="240" y2="280" stroke="#8a5a32" stroke-width="4"/>
+${Array.from({length:18},(_,i)=>`<line x1="${28+i*12}" y1="276" x2="${28+i*12}" y2="284" stroke="#8a5a32" stroke-width="2"/>`).join('')}
+<polygon points="276,80 310,64 344,80" fill="${C.win}" stroke="${C.wall}" stroke-width="3"/>
+<rect x="340" y="132" width="30" height="72" rx="8" fill="#e8e0d0"/><rect x="362" y="132" width="8" height="72" rx="3" fill="#d6cbb5"/><text x="355" y="222" text-anchor="middle" font-family="Noto Sans SC,sans-serif" font-size="10" fill="#6f3a26">沙发</text>
+<rect x="20" y="330" width="16" height="190" fill="#dcbf92"/><rect x="180" y="330" width="16" height="190" fill="#dcbf92"/>
+${Array.from({length:12},(_,i)=>`<line x1="336" y1="${342+i*14}" x2="376" y2="${342+i*14}" stroke="#a37a48" stroke-width="2"/>`).join('')}
+<g fill="none" stroke="${C.wall}" stroke-width="6" stroke-linecap="square"><rect x="20" y="80" width="360" height="440"/></g>
+<g stroke="${C.wall}" stroke-width="4" stroke-linecap="square">
+<line x1="240" y1="80" x2="240" y2="280"/><line x1="240" y1="280" x2="288" y2="280"/><line x1="352" y1="280" x2="380" y2="280"/>
+<line x1="20" y1="330" x2="60" y2="330"/><line x1="92" y1="330" x2="220" y2="330"/><line x1="252" y1="330" x2="330" y2="330"/>
+<line x1="180" y1="330" x2="180" y2="520"/><line x1="330" y1="330" x2="330" y2="520"/></g>
+<rect x="290" y="276" width="30" height="8" fill="#6b4a33"/><rect x="321" y="276" width="30" height="8" fill="#6b4a33"/>`;
+
+const tw=t=>[...t].reduce((s,ch)=>s+(/[\x00-\xff]/.test(ch)?7.4:13),0)+16;
+function hsSvg(h){
+  const w=tw(h.label);let lx,ly;
+  if(h.pos==='below'){lx=-w/2;ly=12}else if(h.pos==='left'){lx=-w-12;ly=-10}else if(h.pos==='right'){lx=12;ly=-10}else{lx=-w/2;ly=-33}
+  lx=Math.max(4-h.x,Math.min(396-h.x-w,lx));
+  return `<g class="hs${h.soon?' soon':''}${h.nav?' nav':''}" data-go="${h.go}" tabindex="0" role="button" aria-label="${esc(h.label)}" transform="translate(${h.x} ${h.y})"><circle class="pulse" r="11"/><circle class="dot" r="6.5"/><g class="lb"><rect x="${lx}" y="${ly}" width="${w}" height="21" rx="10.5"/><text x="${lx+w/2}" y="${ly+15}" text-anchor="middle">${esc(h.label)}</text></g></g>`;
+}
+function tok(x,y,name,mine){
+  return `<g class="tok"><circle cx="${x}" cy="${y}" r="8" fill="${mine?'#e0a526':'#24453a'}" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+3}" text-anchor="middle">${esc([...String(name||'?')][0].toUpperCase())}</text></g>`;
+}
+let floor=+LS.get('cottage-floor','1')===2?2:1;
+function hotspots(){
+  const m=selMap();
+  const POS={r1:[308,186,'left'],r2:[128,440,'below'],r3:[80,470,'below'],r4:[300,190,'below'],r5:[236,470,'below']};
+  const roomHs=ROOMS.filter(r=>r.floor===floor).map(r=>{const [x,y,pos]=POS[r.id];return {go:'rooms-'+r.id,x,y,pos,label:`${r.name}${r.id==='r4'?'（阁楼）':''} · ${m[r.id]?shortNames(m[r.id].names):'空着'}`}});
+  if(floor===1)return [
+    {go:'board',x:297,y:277,label:'厨房 · 做什么菜',pos:'above'},
+    {go:'hotpot',x:150,y:340,label:'火锅抽签',pos:'above',soon:true},
+    {go:'snack',x:130,y:186,label:'零食盲盒',pos:'above',soon:true},
+    {go:'dress',x:222,y:268,label:'Dress Code',pos:'below',soon:true},
+    ...roomHs,
+    {go:'floor:2',x:316,y:446,label:'上二楼',pos:'below',nav:true},
+  ];
+  return [...roomHs,{go:'floor:1',x:356,y:420,label:'下一楼',pos:'left',nav:true}];
+}
+function renderMap(){
+  document.querySelectorAll('[data-floor]').forEach(b=>{b.classList.toggle('on',+b.dataset.floor===floor);b.setAttribute('aria-pressed',+b.dataset.floor===floor)});
+  const m=selMap();let s=floor===1?FLOOR1:FLOOR2;
+  for(const r of ROOMS.filter(r=>r.floor===floor)){
+    for(const b of r.beds)s+=bedSvg(b);
+    const sel=m[r.id];
+    if(sel){const b=r.beds[0].r;const ns=splitNames(sel.names).slice(0,3);ns.forEach((n,i)=>{s+=tok(b[0]+b[2]*(i+1)/(ns.length+1),b[1]+b[3]*.62,n,me&&norm(n)===norm(nick))})}
+  }
+  if(floor===1){
+    const ppl=peopleList().slice(0,12);
+    s+=`<g class="crowd" data-go="dress">`+ppl.map((p,i)=>tok(40+i*16,268,p.nick,p.id===me)).join('')+`</g>`;
+  }
+  s+=hotspots().map(hsSvg).join('');
+  $('#mapsvg').innerHTML=s;
+  const items=Store.get('items');
+  const acts=[
+    {go:'board',t:'厨房 · 吃什么许愿板',s:`${items.length} 张卡片`,live:true},
+    {go:'rooms',t:'卧室 · 分房间',s:`${Object.keys(m).length}/5 间已定`,live:true},
+    {go:'hotpot',t:'餐桌 · 火锅抽签'},
+    {go:'snack',t:'客厅茶几 · 零食盲盒'},
+    {go:'dress',t:'客厅里的大家 · Dress Code'},
+  ];
+  $('#acts').innerHTML=acts.map(a=>`<li><a href="#${a.go}"><span><b>${a.t}</b>${a.s?'<br><span>'+esc(a.s)+'</span>':''}</span><em class="${a.live?'':'later'}">${a.live?'开放中':'即将开放'}</em></a></li>`).join('');
+}
+function goTo(k){
+  if(!k)return;
+  if(k.startsWith('floor:')){floor=+k.slice(6);LS.set('cottage-floor',String(floor));renderMap();return}
+  location.hash=k;
+}
+$('#mapsvg').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)goTo(g.dataset.go)});
+$('#mapsvg').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.hs');if(g){e.preventDefault();const k=g.dataset.go;goTo(k);if(k.startsWith('floor:'))setTimeout(()=>{const n=$('#mapsvg .hs.nav');n&&n.focus()},0)}});
+document.querySelectorAll('[data-floor]').forEach(b=>b.addEventListener('click',()=>goTo('floor:'+b.dataset.floor)));
+
+/* ---------- 分房间：到现场靠游戏决定顺序，这里只负责记录谁住哪间 ---------- */
+let focusRoom='',scrollRoom=false,editing='';
+function renderRooms(){
+  const m=selMap(),n=Object.keys(m).length;
+  $('#roomsum').innerHTML=`<span><b>${n}/5</b> 间已定</span><span>四对情侣各一间大床房，两位单身朋友住卧室 3 或卧室 5</span>`;
+  $('#rooms').innerHTML=ROOMS.map(r=>{
+    const sel=m[r.id],ed=editing===r.id;
+    let body;
+    if(ed)body=`<form class="selform" data-room="${r.id}"><label for="in-${r.id}">谁住这间（多个名字用 & 隔开）</label><input id="in-${r.id}" maxlength="40" value="${esc(sel?sel.names:'')}" placeholder="例如：小王 & 小李"><div class="row"><button class="save" type="submit">保存</button><button type="button" data-cancel>取消</button>${sel?'<button type="button" data-clear class="del">清空</button>':''}</div></form>`;
+    else if(sel)body=`<div class="who2"><b>${esc(sel.names)}</b><button data-edit="${r.id}">修改</button></div>`;
+    else body=`<button class="slot" data-edit="${r.id}">＋ 填写住这间的人</button>`;
+    return `<article class="room${focusRoom===r.id?' focus':''}" id="room-${r.id}">
+      <div class="rh"><h3>${r.name}</h3><b>${r.floor===1?'一楼':'二楼'}</b></div><p class="rn">${r.note}</p>
+      <p class="beds">${r.beds.map(b=>b.type).concat(r.id==='r4'?['沙发']:[]).join(' + ')}${r.beds.length>1?'<span>· 单身朋友可选</span>':''}</p>${body}</article>`;
+  }).join('');
+  if(editing){const i=document.getElementById('in-'+editing);if(i&&document.activeElement!==i)i.focus()}
+  if(scrollRoom&&focusRoom){scrollRoom=false;const el=document.getElementById('room-'+focusRoom);el&&el.scrollIntoView({behavior:'smooth',block:'start'})}
+}
+$('#rooms').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-edit]');if(ed){editing=ed.dataset.edit;renderRooms();return}
+  if(e.target.closest('[data-cancel]')){editing='';renderRooms();return}
+  if(e.target.closest('[data-clear]')){const id=editing;editing='';try{await Store.op({op:'del',col:'roomsel',id})}catch(err){setStatus('没成功，请检查网络再试')}}
+});
+$('#rooms').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target.closest('.selform');if(!f)return;
+  const id=f.dataset.room,v=f.querySelector('input').value.trim();editing='';
+  try{await Store.op(v?{op:'put',col:'roomsel',id,data:{names:v,by:me||'',at:Date.now()}}:{op:'del',col:'roomsel',id})}catch(err){setStatus('没成功，请检查网络再试')}
+});
+
+/* ---------- 视图切换：以后加新功能就在这里加 ---------- */
+let current='map';
 function route(){
-  const k=location.hash.slice(1);current=VIEWS.some(v=>v.key===k)?k:'board';
-  VIEWS.forEach(v=>{$('#view-'+v.key).hidden=v.key!==current});
-  document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===current));
+  const k=decodeURIComponent(location.hash.slice(1));
+  const prev=current;
+  if(k==='board')current='board';
+  else if(k==='rooms'||k.startsWith('rooms-')){current='rooms';focusRoom=k.slice(6);scrollRoom=!!focusRoom}
+  else if(SOON[k]){current='soon';const s=SOON[k];$('#soonT').textContent=s.t;$('#soonD').textContent=s.d+'（即将开放）';$('#soonL').innerHTML=s.li.map(x=>`<li>${esc(x)}</li>`).join('')}
+  else current='map';
+  ['map','board','rooms','soon'].forEach(v=>{$('#view-'+v).hidden=v!==current});
+  if(prev!==current||current!=='rooms'||!focusRoom)window.scrollTo(0,0);
   renderAll();
 }
-function renderAll(){renderMembers();const v=VIEWS.find(v=>v.key===current);v&&v.render()}
+function renderAll(){renderMembers();if(current==='map')renderMap();if(current==='board')Board.render();if(current==='rooms'&&!editing)renderRooms()}
 window.addEventListener('hashchange',route);
 Store.on(()=>{renderAll()});
 
