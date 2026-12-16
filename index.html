@@ -191,6 +191,34 @@ button.slot{border-style:dashed}
 .bar{flex:1 1 200px;height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
 .bar i{display:block;height:100%;background:#24453a;border-radius:999px}
 
+.sec{margin:22px 0 0}
+.sec h3{margin:0;font-size:22px}
+.sec p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+.bigcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 4px}
+@media(max-width:700px){.bigcols{grid-template-columns:1fr}}
+.bcol{background:light-dark(#dfe9e2,#15231c);border-radius:18px;padding:12px;display:grid;gap:10px;align-content:start}
+.bch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bch b{font-size:18px;margin-right:auto}
+.bch button{background:var(--pine);color:#fff;border-color:var(--pine);font-weight:500;font-size:14px;min-height:40px}
+.bempty{color:var(--mute);font-size:14px;padding:10px 4px}
+.card.big::before{background:var(--gold)}
+.team{font-size:14px}
+.team b{font-weight:700}
+.team.need{color:var(--red);font-weight:500}
+.help{background:var(--pine);color:#fff;border-color:var(--pine)}
+.help.on{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.flabel{font-size:14px;font-weight:500}
+.meals{display:flex;flex-wrap:wrap;gap:8px}
+.meals label{display:flex;gap:6px;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--soft);cursor:pointer}
+.meals label:has(input:checked){background:var(--pine);color:#fff;border-color:var(--pine)}
+
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.star{background:var(--card)}
+.star.on{background:var(--gold);border-color:var(--gold);color:#2a1d00;font-weight:700}
+.tag i.bigt{background:var(--gold);color:#2a1d00}
+.card.big{border-color:var(--gold)}
+#bigBoard{padding-bottom:8px}
+
 /* coming soon */
 .soon{max-width:640px;margin:28px 0 48px;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:24px}
 .soon h2{margin:0 0 8px;font-size:30px}
@@ -222,25 +250,24 @@ button.slot{border-style:dashed}
   <!-- 视图：许愿板 -->
   <section id="view-board" hidden>
     <a class="back" href="#">← 回到 cottage</a>
-    <h2 class="vt">厨房 · 吃什么许愿板</h2>
-    <div class="stats" id="stats">
-      <div class="stat"><b>–</b><span>道想做的菜</span></div><div class="stat"><b>–</b><span>个愿望</span></div><div class="stat hot"><b>–</b><span>个愿望待认领</span></div><div class="stat"><b>–</b><span>个 +1</span></div>
+    <h2 class="vt">厨房 · 做什么菜</h2>
+    <p class="vsub">想做什么菜就加上来，想帮忙的点「我也参与」。大家一起定几道 ★ 大菜喂饱所有人，其他小东西谁想做谁做。</p>
+    <div class="stats three" id="stats">
+      <div class="stat"><b>–</b><span>道菜</span></div><div class="stat hot"><b>–</b><span>道 ★ 大菜</span></div><div class="stat"><b>–</b><span>人参与做饭</span></div>
     </div>
-    <div class="actions">
-      <button class="p" data-open="cook">＋ 我想做一道菜</button>
-      <button class="r" data-open="wish">＋ 我想吃……（许愿）</button>
-      <button class="g" id="rand">随机抽一个愿望给我</button>
-    </div>
+    <div class="actions"><button class="p" id="addDish">＋ 我想做一道菜</button></div>
     <form class="form" id="form" autocomplete="off">
-      <h2 id="fTitle">我想做一道菜</h2>
-      <p class="hint" id="fHint"></p>
-      <div class="field"><label for="fName" id="fNameL">菜名</label><input id="fName" maxlength="40"></div>
-      <div class="field"><label for="fNote" id="fNoteL">备注（选填）</label><textarea id="fNote" maxlength="200"></textarea></div>
-      <label class="check" id="anonRow"><input type="checkbox" id="fAnon"> 匿名许愿（别人看不到是谁许的）</label>
+      <h2>我想做一道菜</h2>
+      <p class="hint">加上来就算你想做。大菜是用来喂饱大家的主菜，小东西份量随意。</p>
+      <div class="field"><label for="fName">菜名</label><input id="fName" maxlength="40"></div>
+      <div class="field"><label for="fNote">备注（选填：需要的食材、厨具、几个人帮忙…）</label><textarea id="fNote" maxlength="200"></textarea></div>
+      <label class="check"><input type="checkbox" id="fBig"> ★ 这是一道大菜（喂饱大家）</label>
       <p class="err" id="fErr"></p>
-      <div class="row"><button type="submit" class="save" id="fSave">钉到板上</button><button type="button" id="fCancel">取消</button></div>
+      <div class="row"><button type="submit" class="save" id="fSave">加上去</button><button type="button" id="fCancel">取消</button></div>
     </form>
-    <div class="filters" id="filters"></div>
+    <div class="sec"><h3>★ 大菜 · 喂饱大家</h3><p>食材算在预算里。点菜上的 ☆ 就能把它标成大菜。</p></div>
+    <div class="board" id="bigBoard" aria-live="polite"></div>
+    <div class="sec"><h3>其他菜 · 谁想做谁做</h3><p>刺身、甜品、小点心……不算在预算里。</p></div>
     <div class="board" id="board" aria-live="polite"></div>
   </section>
 
@@ -380,6 +407,10 @@ $('#nick').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 async function move(from,to){
   for(const it of Store.get('items').filter(i=>i.by===from))await Store.op({op:'patch',col:'items',id:it.id,data:{by:to}});
   for(const it of Store.get('items').filter(i=>i.claimedBy===from))await Store.op({op:'patch',col:'items',id:it.id,data:{claimedBy:to}});
+  for(const x of Store.get('helps').filter(x=>x.uid===from)){
+    await Store.op({op:'del',col:'helps',id:x.id});
+    if(!Store.get('helps').some(y=>y.uid===to&&y.item===x.item))await Store.op({op:'put',col:'helps',id:x.item+'__'+to,data:{item:x.item,uid:to}});
+  }
   for(const l of Store.get('likes').filter(l=>l.uid===from)){
     await Store.op({op:'del',col:'likes',id:l.id});
     if(!Store.get('likes').some(x=>x.uid===to&&x.item===l.item))await Store.op({op:'put',col:'likes',id:l.item+'__'+to,data:{item:l.item,uid:to}});
@@ -434,97 +465,71 @@ $('#memBtn').addEventListener('click',e=>{e.stopPropagation();const open=$('#mem
 document.addEventListener('click',e=>{if(!$('#memPanel').hidden&&!e.target.closest('#memPanel'))closeMem()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMem()});
 
-/* ---------- 视图：许愿板 ---------- */
+/* ---------- 视图：厨房（做什么菜） ---------- */
 const Board=(()=>{
-  const FILTERS=[['all','全部'],['cook','我想做'],['wish','我想吃'],['open','待认领的愿望'],['mine','和我有关']];
-  let filter='all',kind='cook',flash=null,pendingDel=null;
-  $('#filters').innerHTML=FILTERS.map(([k,v])=>`<button class="chip" data-f="${k}">${v}</button>`).join('');
-  const likeId=(item)=>item+'__'+me;
-
-  function openForm(k){
-    kind=k;const f=$('#form');f.classList.add('on');f.classList.toggle('wish',k==='wish');
-    $('#fTitle').textContent=k==='cook'?'我想做一道菜':'我想吃……';
-    $('#fHint').textContent=k==='cook'?'写下你想露一手的菜，做几人份、排哪顿以后再定。':'许个愿，说不定有朋友会悄悄帮你实现。';
-    $('#fNameL').textContent=k==='cook'?'菜名':'想吃 / 想喝什么';
-    $('#fNoteL').textContent=k==='cook'?'备注（选填：需要的特别食材、厨具、拿手程度…）':'备注（选填：口味、牌子、为什么想吃…）';
-    $('#anonRow').style.display=k==='wish'?'flex':'none';
-    $('#fErr').textContent='';$('#fName').value='';$('#fNote').value='';$('#fAnon').checked=false;
+  let flash=null,pendingDel=null;
+  const helpId=item=>item+'__'+me;
+  const isBig=it=>!!it.big||it.kind==='big';
+  $('#addDish').addEventListener('click',()=>{
+    const f=$('#form');f.classList.add('on');$('#fErr').textContent='';$('#fName').value='';$('#fNote').value='';$('#fBig').checked=false;
     f.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#fName').focus(),300);
-  }
-  document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openForm(b.dataset.open)));
+  });
   $('#fCancel').addEventListener('click',()=>$('#form').classList.remove('on'));
   $('#form').addEventListener('submit',async e=>{
     e.preventDefault();
     const title=$('#fName').value.trim();
     if(!nick){$('#fErr').textContent='先在最上面填个昵称吧';$('#nick').focus();return}
-    if(!title){$('#fErr').textContent='名字还空着';return}
-    const btn=$('#fSave');btn.disabled=true;btn.textContent='钉上去…';
+    if(!title){$('#fErr').textContent='菜名还空着';return}
+    const btn=$('#fSave');btn.disabled=true;btn.textContent='加上去…';
     const id=newId();
     try{
-      flash=id;filter='all';$('#form').classList.remove('on');
-      const j=await Store.op({op:'put',col:'items',id,data:{kind,title,note:$('#fNote').value.trim(),anon:kind==='wish'&&$('#fAnon').checked,by:me,nick,claimedBy:'',claimNick:'',created:Date.now()}});
+      flash=id;$('#form').classList.remove('on');
+      const j=await Store.op({op:'put',col:'items',id,data:{kind:'cook',title,note:$('#fNote').value.trim(),big:$('#fBig').checked,by:me,nick,created:Date.now()}});
       if(j&&j.ok===false)throw new Error(j.error);
     }catch(err){$('#form').classList.add('on');$('#fErr').textContent='没存上，请再试一次'}
-    btn.disabled=false;btn.textContent='钉到板上';
+    btn.disabled=false;btn.textContent='加上去';
   });
-  $('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}});
-  $('#rand').addEventListener('click',()=>{
-    const pool=Store.get('items').filter(i=>i.kind==='wish'&&!i.claimedBy&&i.by!==me);
-    if(!pool.length){setStatus('现在没有可以抽的愿望了，去许一个吧！');return}
-    const w=pool[Math.floor(Math.random()*pool.length)];
-    filter='all';flash=w.id;render();setStatus('抽到了「'+w.title+'」，喜欢就点「我来实现」');
-  });
-  $('#board').addEventListener('click',async e=>{
+  const onCard=async e=>{
     const b=e.target.closest('button[data-a]');if(!b)return;
-    const id=b.dataset.id,a=b.dataset.a;
-    if(!Store.get('items').some(i=>i.id===id))return;
+    const id=b.dataset.id,a=b.dataset.a,it=Store.get('items').find(i=>i.id===id);if(!it)return;
     try{
-      if(a==='like'){
-        if(needNick())return;
-        const has=Store.get('likes').some(l=>l.id===likeId(id));
-        await Store.op(has?{op:'del',col:'likes',id:likeId(id)}:{op:'put',col:'likes',id:likeId(id),data:{item:id,uid:me}});
-      }else if(a==='claim'){
-        if(needNick())return;
-        await Store.op({op:'patch',col:'items',id,data:{claimedBy:me,claimNick:nick}});
-      }else if(a==='unclaim'){
-        await Store.op({op:'patch',col:'items',id,data:{claimedBy:'',claimNick:''}});
-      }else if(a==='del'){
+      if(a==='help'){if(needNick())return;await Store.op({op:'put',col:'helps',id:helpId(id),data:{item:id,uid:me}})}
+      else if(a==='unhelp')await Store.op({op:'del',col:'helps',id:helpId(id)});
+      else if(a==='star'){if(needNick())return;await Store.op({op:'patch',col:'items',id,data:{big:!isBig(it),kind:'cook'}})}
+      else if(a==='del'){
         if(pendingDel!==id){pendingDel=id;render();return}
         pendingDel=null;await Store.op({op:'del',col:'items',id});
       }
     }catch(err){setStatus('操作没成功，请检查网络再试')}
-  });
+  };
+  $('#board').addEventListener('click',onCard);$('#bigBoard').addEventListener('click',onCard);
 
-  function card(it,likes){
-    const n=likes.filter(l=>l.item===it.id).length,liked=likes.some(l=>l.id===likeId(it.id));
-    const mine=!!me&&it.by===me,wish=it.kind==='wish',claimed=!!it.claimedBy,iClaimed=!!me&&it.claimedBy===me;
-    const who=wish?(it.anon?(mine?'你匿名许的愿':'匿名许愿'):(mine?'你许的愿':esc(it.nick)+' 许的愿')):(mine?'你来做':'主厨：'+esc(it.nick));
-    const state=wish?(iClaimed?`<div class="state">你认领了这个愿望，到 cottage 再揭晓</div>`:claimed?`<div class="state">已经有人悄悄认领了</div>`:''):'';
-    const eid=esc(it.id);
-    let btns=`<button class="like${liked?' on':''}" data-a="like" data-id="${eid}" aria-pressed="${liked}">${wish?'我也想吃':'想吃'} +1${n?' · '+n:''}</button>`;
-    if(wish&&!claimed&&!mine)btns+=`<button class="claim" data-a="claim" data-id="${eid}">我来实现</button>`;
-    if(iClaimed)btns+=`<button data-a="unclaim" data-id="${eid}">放弃认领</button>`;
+  function card(it,helps){
+    const mine=!!me&&it.by===me,big=isBig(it),eid=esc(it.id);
+    const team=[it.by,...helps.filter(x=>x.item===it.id&&x.uid!==it.by).map(x=>x.uid)];
+    const names=team.map(u=>u===me?'你':nameOf(u,u===it.by?it.nick:'')).filter(Boolean);
+    const inTeam=!!me&&team.includes(me);
+    let btns='';
+    if(!mine)btns+=inTeam?`<button class="help on" data-a="unhelp" data-id="${eid}">退出</button>`:`<button class="help" data-a="help" data-id="${eid}">我也参与</button>`;
+    btns+=`<button class="star${big?' on':''}" data-a="star" data-id="${eid}" aria-pressed="${big}">${big?'★ 取消大菜':'☆ 标为大菜'}</button>`;
     if(mine)btns+=`<button class="del" data-a="del" data-id="${eid}">${pendingDel===it.id?'确定删除？':'删除'}</button>`;
-    return `<article class="card ${wish?'wish':'cook'}${claimed?' claimed':''}${flash===it.id?' flash':''}" id="c-${eid}">
-      <div class="tag"><i>${wish?'我想吃':'我想做'}</i></div>
+    return `<article class="card cook${big?' big':''}${flash===it.id?' flash':''}" id="c-${eid}">
+      ${big?'<div class="tag"><i class="bigt">★ 大菜</i></div>':''}
       <h3>${esc(it.title)}</h3>${it.note?`<p class="note">${esc(it.note)}</p>`:''}
-      <div class="by">${who}</div>${state}<div class="foot">${btns}</div></article>`;
+      <div class="team">参与制作：<b>${names.map(esc).join('、')}</b></div>
+      <div class="foot">${btns}</div></article>`;
   }
   function render(){
     const items=Store.get('items'),ids=new Set(items.map(i=>i.id));
-    const likes=Store.get('likes').filter(l=>ids.has(l.item));
-    document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filter));
-    const cooks=items.filter(i=>i.kind==='cook'),wishes=items.filter(i=>i.kind==='wish');
-    const vals=[cooks.length,wishes.length,wishes.filter(w=>!w.claimedBy).length,likes.length];
+    const helps=Store.get('helps').filter(x=>ids.has(x.item));
+    const bigs=items.filter(isBig),others=items.filter(i=>!isBig(i));
+    const cooks=new Set(items.map(i=>i.by).concat(helps.map(x=>x.uid)).filter(Boolean));
+    const vals=[items.length,bigs.length,cooks.size];
     document.querySelectorAll('#stats b').forEach((b,i)=>b.textContent=loaded?vals[i]:'–');
-    if(!loaded){$('#board').innerHTML='';return}
-    let list=items.slice().sort((a,b)=>(b.created||0)-(a.created||0));
-    if(filter==='cook')list=list.filter(i=>i.kind==='cook');
-    if(filter==='wish')list=list.filter(i=>i.kind==='wish');
-    if(filter==='open')list=list.filter(i=>i.kind==='wish'&&!i.claimedBy);
-    if(filter==='mine')list=list.filter(i=>me&&(i.by===me||i.claimedBy===me||likes.some(l=>l.id===likeId(i.id))));
-    $('#board').innerHTML=list.length?list.map(i=>card(i,likes)).join(''):
-      `<div class="empty"><b>${items.length?'这里还空着':'板子还是空的'}</b>${items.length?'换个筛选看看，或者钉一张新的。':'先钉第一张吧：想做的菜，或者想吃的东西都行。'}</div>`;
+    if(!loaded){$('#board').innerHTML=$('#bigBoard').innerHTML='';return}
+    const byTime=(a,b)=>(a.created||0)-(b.created||0);
+    $('#bigBoard').innerHTML=bigs.length?bigs.sort(byTime).map(i=>card(i,helps)).join(''):'<div class="empty"><b>还没有大菜</b>加一道菜时勾上「大菜」，或者点已有菜上的 ☆。</div>';
+    $('#board').innerHTML=others.length?others.sort(byTime).map(i=>card(i,helps)).join(''):'<div class="empty"><b>这里还空着</b>想做什么小东西就加上来。</div>';
     if(flash){const el=document.getElementById('c-'+flash);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});const f=flash;setTimeout(()=>{if(flash===f){flash=null;el.classList.remove('flash')}},2600)}}
   }
   return {render};
@@ -541,6 +546,7 @@ const ROOMS=[
 const slotId=(r,b,i)=>`${r.id}-${b.id}-${i}`;
 const capOf=r=>r.beds.reduce((s,b)=>s+b.slots,0);
 const TOTAL_SLOTS=ROOMS.reduce((s,r)=>s+capOf(r),0);
+function nameOf(uid,fb){const p=Store.get('people').find(p=>p.id===uid);return (p&&p.nick)||fb||(String(uid||'').startsWith('n_')?String(uid).slice(2):'')}
 function selMap(){const m={};for(const s of Store.get('roomsel'))if(s.names)m[s.id]=s;return m}
 const splitNames=s=>String(s||'').split(/[&＆、,，/\s]+/).filter(Boolean);
 const shortNames=s=>{const n=splitNames(s);return n.map(x=>[...x].slice(0,4).join('')).join('&')||s};
@@ -669,7 +675,7 @@ function renderMap(){
   $('#mapsvg').innerHTML=s;
   const items=Store.get('items');
   const acts=[
-    {go:'board',t:'厨房 · 吃什么许愿板',s:`${items.length} 张卡片`,live:true},
+    {go:'board',t:'厨房 · 做什么菜',s:`${items.length} 道菜 · ${items.filter(i=>i.big||i.kind==='big').length} 道大菜`,live:true},
     {go:'rooms',t:'卧室 · 分房间',s:`${Object.keys(m).length}/5 间已定`,live:true},
     {go:'pack',t:'门口 · 出发清单',s:`${packDone()}/${TOTAL} 人已全部打勾`,live:true},
     {go:'hotpot',t:'餐桌 · 火锅抽签'},
@@ -725,7 +731,7 @@ function renderDress(){}
 const PACK=[
   {g:'一定要带',items:[['towel','毛巾、浴巾','房子不提供，一定要带','!'],['wash','洗漱用品','牙刷牙膏、洗发水、护肤品（房子提供沐浴露）'],['clothes','换洗衣物、睡衣'],['id','证件、银行卡','买酒可能要查证件'],['charge','充电器、充电宝']]},
   {g:'保暖和舒适',items:[['warm','保暖外套、帽子、手套'],['boots','雪地靴或防滑鞋'],['slip','室内拖鞋'],['meds','常用药品','感冒药、肠胃药、创可贴']]},
-  {g:'这次活动',items:[['dress','Dress Code 衣服','红色或棕色系'],['food','许愿板上认领的食材','出发前再看一眼厨房的许愿板'],['bag','几个购物袋、保鲜盒','装剩菜、带零食']]},
+  {g:'这次活动',items:[['dress','Dress Code 衣服','红色或棕色系'],['food','你参与的菜要用的食材','出发前再看一眼厨房里的菜单'],['bag','几个购物袋、保鲜盒','装剩菜、带零食']]},
 ];
 const PACK_KEYS=PACK.flatMap(g=>g.items.map(i=>i[0]));
 const myPack=()=>{const d=Store.get('packed').find(o=>o.id===me);return new Set((d&&d.done)||[])};
