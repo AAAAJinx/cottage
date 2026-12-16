@@ -219,6 +219,23 @@ button.slot{border-style:dashed}
 .card.big{border-color:var(--gold)}
 #bigBoard{padding-bottom:8px}
 
+.tag i.mealt{background:light-dark(#e3eee7,#1d3328);color:var(--pine)}
+.mealsel{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-top:4px}
+.mealsel select{font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:4px 8px;flex:1}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 0}
+@media(max-width:860px){.menu{grid-template-columns:1fr}}
+.meal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
+.meal h3{margin:0;font-size:22px}
+.meal .ms{margin:-6px 0 0;color:var(--mute);font-size:14px}
+.meal .mc{font-size:13px;font-weight:700;color:var(--mute)}
+.dish{padding:10px 12px;border-radius:12px;background:var(--soft);display:grid;gap:4px}
+.dish b{font-size:17px}
+.dish .dw{font-size:13px;color:var(--mute)}
+.dish.big{background:light-dark(#fbf0d4,#3a2f12)}
+.meal .none{color:var(--mute);font-size:14px;margin:0}
+.sec p a{color:inherit;font-weight:700}
+.unl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:10px 0 48px}
+
 /* coming soon */
 .soon{max-width:640px;margin:28px 0 48px;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:24px}
 .soon h2{margin:0 0 8px;font-size:30px}
@@ -294,6 +311,16 @@ button.slot{border-style:dashed}
     <p class="vsub">到了 cottage 之后玩个游戏，赢的先选房。选好了在这里填上名字就行。</p>
     <div class="roomsum" id="roomsum"></div>
     <div class="rooms" id="rooms"></div>
+  </section>
+
+  <!-- 视图：菜单安排 -->
+  <section id="view-menu" hidden>
+    <a class="back" href="#">← 回到 cottage</a>
+    <h2 class="vt">菜单安排</h2>
+    <p class="vsub">把厨房里的菜排进三顿饭。谁都可以调整，改了大家马上都能看到。</p>
+    <div class="menu" id="menu"></div>
+    <div class="sec"><h3>还没安排的菜</h3><p>选一顿放进去就行。想加新菜，去<a href="#board">厨房</a>。</p></div>
+    <div class="unl" id="unassigned"></div>
   </section>
 
   <!-- 视图：Dress Code -->
@@ -465,6 +492,38 @@ $('#memBtn').addEventListener('click',e=>{e.stopPropagation();const open=$('#mem
 document.addEventListener('click',e=>{if(!$('#memPanel').hidden&&!e.target.closest('#memPanel'))closeMem()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMem()});
 
+/* ---------- 三顿饭 ---------- */
+const MEALS=[['d1d','Day1 晚饭','火锅 / 麻辣烫，食材见餐桌上的火锅抽签'],['d2l','Day2 午饭',''],['d2d','Day2 晚饭','']];
+const MEALN=Object.fromEntries(MEALS.map(m=>[m[0],m[1]]));
+function mealSel(it){
+  return `<label class="mealsel">安排到<select data-meal="${esc(it.id)}"><option value="">还没定</option>${MEALS.map(([k,t])=>`<option value="${k}"${it.meal===k?' selected':''}>${t}</option>`).join('')}</select></label>`;
+}
+const selBusy=sel=>{const a=document.activeElement;return !!(a&&a.tagName==='SELECT'&&a.closest(sel))};
+document.addEventListener('change',async e=>{
+  const s=e.target.closest('select[data-meal]');if(!s)return;
+  if(needNick()){s.value=(Store.get('items').find(i=>i.id===s.dataset.meal)||{}).meal||'';return}
+  s.blur();
+  try{await Store.op({op:'patch',col:'items',id:s.dataset.meal,data:{meal:s.value}})}catch(err){setStatus('没保存上，请检查网络再试')}
+});
+function cooksOf(it){
+  const helps=Store.get('helps').filter(x=>x.item===it.id&&x.uid!==it.by).map(x=>x.uid);
+  return [it.by,...helps].map(u=>u===me?'你':nameOf(u,u===it.by?it.nick:'')).filter(Boolean);
+}
+function dishSvg(it){
+  const big=!!it.big||it.kind==='big';
+  return `<div class="dish${big?' big':''}"><b>${big?'★ ':''}${esc(it.title)}</b><span class="dw">${cooksOf(it).map(esc).join('、')} 做</span>${mealSel(it)}</div>`;
+}
+function renderMenu(){
+  if(selBusy('#view-menu'))return;
+  const items=Store.get('items').slice().sort((a,b)=>((b.big||b.kind==='big')-(a.big||a.kind==='big'))||(a.created||0)-(b.created||0));
+  $('#menu').innerHTML=MEALS.map(([k,t,s])=>{
+    const ds=items.filter(i=>i.meal===k),nb=ds.filter(i=>i.big||i.kind==='big').length;
+    return `<div class="meal"><h3>${t}</h3>${s?`<p class="ms">${s}</p>`:''}<span class="mc">${ds.length} 道菜${nb?` · ${nb} 道大菜`:''}</span>${ds.length?ds.map(dishSvg).join(''):'<p class="none">还没安排菜</p>'}</div>`;
+  }).join('');
+  const un=items.filter(i=>!MEALN[i.meal]);
+  $('#unassigned').innerHTML=un.length?un.map(dishSvg).join(''):'<p class="none">都安排好了 🎉</p>';
+}
+
 /* ---------- 视图：厨房（做什么菜） ---------- */
 const Board=(()=>{
   let flash=null,pendingDel=null;
@@ -514,12 +573,13 @@ const Board=(()=>{
     btns+=`<button class="star${big?' on':''}" data-a="star" data-id="${eid}" aria-pressed="${big}">${big?'★ 取消大菜':'☆ 标为大菜'}</button>`;
     if(mine)btns+=`<button class="del" data-a="del" data-id="${eid}">${pendingDel===it.id?'确定删除？':'删除'}</button>`;
     return `<article class="card cook${big?' big':''}${flash===it.id?' flash':''}" id="c-${eid}">
-      ${big?'<div class="tag"><i class="bigt">★ 大菜</i></div>':''}
+      ${big||MEALN[it.meal]?`<div class="tag">${big?'<i class="bigt">★ 大菜</i>':''}${MEALN[it.meal]?`<i class="mealt">${MEALN[it.meal]}</i>`:''}</div>`:''}
       <h3>${esc(it.title)}</h3>${it.note?`<p class="note">${esc(it.note)}</p>`:''}
       <div class="team">参与制作：<b>${names.map(esc).join('、')}</b></div>
-      <div class="foot">${btns}</div></article>`;
+      ${mealSel(it)}<div class="foot">${btns}</div></article>`;
   }
   function render(){
+    if(selBusy('#view-board'))return;
     const items=Store.get('items'),ids=new Set(items.map(i=>i.id));
     const helps=Store.get('helps').filter(x=>ids.has(x.item));
     const bigs=items.filter(isBig),others=items.filter(i=>!isBig(i));
@@ -651,6 +711,7 @@ function hotspots(){
   if(floor===1)return [
     {go:'board',x:297,y:277,label:'厨房 · 做什么菜',pos:'above'},
     {go:'hotpot',x:150,y:340,label:'火锅抽签',pos:'above',soon:true},
+    {go:'menu',x:80,y:340,label:'餐桌 · 菜单安排',pos:'below'},
     {go:'snack',x:130,y:186,label:'零食盲盒',pos:'above',soon:true},
     {go:'dress',x:222,y:268,label:'Dress Code · 红/棕',pos:'below'},
     ...roomHs,
@@ -677,6 +738,7 @@ function renderMap(){
   const acts=[
     {go:'board',t:'厨房 · 做什么菜',s:`${items.length} 道菜 · ${items.filter(i=>i.big||i.kind==='big').length} 道大菜`,live:true},
     {go:'rooms',t:'卧室 · 分房间',s:`${Object.keys(m).length}/5 间已定`,live:true},
+    {go:'menu',t:'餐桌 · 菜单安排',s:`${items.filter(i=>MEALN[i.meal]).length}/${items.length} 道菜已安排`,live:true},
     {go:'pack',t:'门口 · 出发清单',s:`${packDone()}/${TOTAL} 人已全部打勾`,live:true},
     {go:'hotpot',t:'餐桌 · 火锅抽签'},
     {go:'snack',t:'客厅茶几 · 零食盲盒'},
@@ -756,14 +818,15 @@ function route(){
   if(k==='board')current='board';
   else if(k==='rooms'||k.startsWith('rooms-')){current='rooms';focusRoom=k.slice(6);scrollRoom=!!focusRoom}
   else if(k==='dress')current='dress';
+  else if(k==='menu')current='menu';
   else if(k==='pack')current='pack';
   else if(SOON[k]){current='soon';const s=SOON[k];$('#soonT').textContent=s.t;$('#soonD').textContent=s.d+'（即将开放）';$('#soonL').innerHTML=s.li.map(x=>`<li>${esc(x)}</li>`).join('')}
   else current='map';
-  ['map','board','rooms','dress','pack','soon'].forEach(v=>{$('#view-'+v).hidden=v!==current});
+  ['map','board','rooms','dress','pack','menu','soon'].forEach(v=>{$('#view-'+v).hidden=v!==current});
   if(prev!==current||current!=='rooms'||!focusRoom)window.scrollTo(0,0);
   renderAll();
 }
-function renderAll(){renderMembers();if(current==='map')renderMap();if(current==='board')Board.render();if(current==='rooms'&&!editing)renderRooms();if(current==='dress')renderDress();if(current==='pack')renderPack()}
+function renderAll(){renderMembers();if(current==='map')renderMap();if(current==='board')Board.render();if(current==='rooms'&&!editing)renderRooms();if(current==='dress')renderDress();if(current==='pack')renderPack();if(current==='menu')renderMenu()}
 window.addEventListener('hashchange',route);
 Store.on(()=>{renderAll()});
 
